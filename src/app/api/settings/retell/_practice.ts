@@ -26,7 +26,9 @@ export function formatZodError(error: unknown): string | null {
   if (!error || typeof error !== 'object' || !('name' in error) || error.name !== 'ZodError') {
     return null
   }
-  const zodError = error as { issues: Array<{ path: (string | number)[]; message: string }> }
+  const zodError = error as unknown as {
+    issues: Array<{ path: (string | number)[]; message: string }>
+  }
   return zodError.issues
     .map((issue) => {
       const path = issue.path.join('.')

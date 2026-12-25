@@ -66,9 +66,10 @@ export function pickLlmFields(
   input: Record<string, unknown>
 ): RetellCreateLlmBody {
   const body: RetellCreateLlmBody = {}
+  const writable = body as Record<string, unknown>
   for (const key of RETELL_LLM_FIELD_KEYS) {
     if (Object.prototype.hasOwnProperty.call(input, key) && input[key] !== undefined) {
-      body[key] = input[key]
+      writable[key] = input[key]
     }
   }
   return body
