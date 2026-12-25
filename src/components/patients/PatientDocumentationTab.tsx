@@ -248,8 +248,8 @@ export function PatientDocumentationTab({ patientId }: { patientId: string }) {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Documentation</h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <h2 className="text-2xl font-bold text-vantage-ink">Documentation</h2>
+        <p className="mt-1 text-sm text-vantage-stone">
           Documents stored in eClinicalWorks for this patient (US Core DocumentReference), grouped by type.
           {total > 0 ? ` Showing ${total} document${total === 1 ? '' : 's'}.` : ' No documents returned for category clinical-note.'}
         </p>
@@ -265,7 +265,7 @@ export function PatientDocumentationTab({ patientId }: { patientId: string }) {
           onClick={closeViewer}
         >
           <div
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl"
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[14px] border border-vantage-border bg-white shadow-xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="doc-viewer-title"

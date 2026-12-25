@@ -146,14 +146,14 @@ export function CallsList({ initialCalls, initialReviewedCallIds = [], error: in
     switch (status.toLowerCase()) {
       case 'ended':
       case 'completed':
-        return 'bg-green-100 text-green-700'
+        return 'bg-vantage-pale text-vantage-forest border border-vantage-pale-border'
       case 'in-progress':
       case 'ongoing':
-        return 'bg-blue-100 text-blue-700'
+        return 'bg-vantage-pale text-vantage-forest border border-vantage-pale-border'
       case 'registered':
-        return 'bg-gray-100 text-gray-700'
+        return 'bg-vantage-surface text-vantage-stone border border-vantage-border'
       default:
-        return 'bg-gray-100 text-gray-700'
+        return 'bg-vantage-surface text-vantage-stone border border-vantage-border'
     }
   }
 
@@ -186,9 +186,9 @@ export function CallsList({ initialCalls, initialReviewedCallIds = [], error: in
           </CardContent>
         </Card>
       ) : calls.length === 0 ? (
-        <Card className="border border-gray-200">
+        <Card className="border border-vantage-border">
           <CardContent className="py-12 text-center">
-            <p className="text-sm text-gray-500">No calls found</p>
+            <p className="text-sm text-vantage-muted">No calls found</p>
           </CardContent>
         </Card>
       ) : (
@@ -199,22 +199,22 @@ export function CallsList({ initialCalls, initialReviewedCallIds = [], error: in
             const callerDisplayName = call.callerDisplayName || 'Unknown Caller'
             return (
             <Link key={call.call_id} href={`/calls/${call.call_id}`}>
-              <Card className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${isUnread ? 'border-blue-200 bg-blue-50/30' : 'border-gray-200 hover:border-gray-300'}`}>
+              <Card className={`border shadow-card hover:shadow-md transition-all cursor-pointer ${isUnread ? 'border-vantage-pale-border bg-vantage-pale/50' : 'border-vantage-border hover:border-vantage-pale-border'}`}>
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       {isUnread && (
-                        <span className="flex h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" title="Unread" aria-hidden />
+                        <span className="flex h-2 w-2 flex-shrink-0 rounded-full bg-vantage-action" title="Unread" aria-hidden />
                       )}
-                      <CardTitle className="text-base font-semibold text-gray-900 truncate">
+                      <CardTitle className="text-base font-semibold text-vantage-ink truncate">
                         {patientTypeLabel}: {callerDisplayName}
                       </CardTitle>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       {isUnread && (
-                        <span className="text-xs font-medium text-blue-600">New</span>
+                        <span className="text-xs font-medium text-vantage-action">New</span>
                       )}
-                      <span className={`inline-block text-xs px-2 py-1 rounded-md font-medium ${getStatusColor(call.call_status)}`}>
+                      <span className={`inline-block text-xs px-2 py-1 rounded-full font-semibold ${getStatusColor(call.call_status)}`}>
                         {call.call_status}
                       </span>
                     </div>
@@ -222,10 +222,10 @@ export function CallsList({ initialCalls, initialReviewedCallIds = [], error: in
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-vantage-muted">
                       Call ID: {call.call_id.slice(0, 8)}...
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-4 text-sm text-vantage-stone">
                       {call.start_timestamp && (
                         <span>
                           <UserDateTime value={call.start_timestamp} />

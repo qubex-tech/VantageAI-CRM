@@ -108,16 +108,16 @@ export function CalendarMonth({
               disabled={isDisabled}
               className={cn(
                 'relative h-10 text-sm rounded-md transition-colors',
-                !isCurrentMonth && 'text-gray-300',
-                isCurrentMonth && !isSelected && !isDisabled && 'text-gray-700 hover:bg-gray-100',
-                isSelected && 'bg-gray-900 text-white font-medium',
-                !isSelected && isCurrentMonth && isDisabled && 'text-gray-300 cursor-not-allowed',
-                !isSelected && isCurrentMonth && !isDisabled && 'hover:bg-gray-100'
+                !isCurrentMonth && 'text-stone-300',
+                isCurrentMonth && !isSelected && !isDisabled && 'text-vantage-stone hover:bg-vantage-pale',
+                isSelected && 'bg-vantage-forest text-white font-medium',
+                !isSelected && isCurrentMonth && isDisabled && 'text-stone-300 cursor-not-allowed',
+                !isSelected && isCurrentMonth && !isDisabled && 'hover:bg-vantage-pale'
               )}
             >
               {format(day, 'd')}
               {isHighlighted && !isSelected && (
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-gray-400 rounded-full" />
+                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-vantage-action rounded-full" />
               )}
             </button>
           )

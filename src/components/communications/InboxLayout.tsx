@@ -381,7 +381,7 @@ export function InboxLayout({ initialConversationId }: { initialConversationId?:
   }
 
   return (
-    <div className="flex flex-col md:flex-row h-[calc(100vh-7.5rem)] md:h-[calc(100vh-4.5rem)] w-full overflow-hidden md:rounded-xl md:border md:border-slate-200 bg-white">
+    <div className="flex flex-col md:flex-row h-[calc(100vh-8rem)] md:h-[calc(100vh-5rem)] w-full overflow-hidden md:rounded-[14px] md:border md:border-vantage-border bg-white">
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white">
         {mobileView === 'detail' && selectedConversation ? (

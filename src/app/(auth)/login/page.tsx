@@ -157,11 +157,12 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
-      <Card className="w-full max-w-md border border-gray-200 shadow-lg">
+    <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
+      <Card className="w-full max-w-md border border-vantage-border shadow-card">
         <CardHeader className="text-center pb-4">
-          <CardTitle className="text-xl font-semibold text-gray-900">Vantage AI</CardTitle>
-          <CardDescription className="text-sm text-gray-500 mt-1">
+          <img src="/logo.png" alt="Vantage AI" className="mx-auto mb-3 h-7 w-auto" />
+          <CardTitle className="text-xl font-semibold text-vantage-ink">Vantage AI</CardTitle>
+          <CardDescription className="text-sm text-vantage-muted mt-1">
             {authMethod === 'password'
               ? 'Sign in with your email and password'
               : emailSent
@@ -170,11 +171,11 @@ function LoginForm() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-2 mb-4 rounded-md bg-gray-100 p-1">
+          <div className="grid grid-cols-2 gap-2 mb-4 rounded-full bg-vantage-surface p-1 border border-vantage-border">
             <button
               type="button"
-              className={`rounded px-3 py-2 text-sm font-medium transition-colors ${
-                authMethod === 'password' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+              className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                authMethod === 'password' ? 'bg-vantage-forest text-white shadow-sm' : 'text-vantage-stone hover:text-vantage-ink'
               }`}
               onClick={() => {
                 setAuthMethod('password')
@@ -187,8 +188,8 @@ function LoginForm() {
             </button>
             <button
               type="button"
-              className={`rounded px-3 py-2 text-sm font-medium transition-colors ${
-                authMethod === 'otp' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+              className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                authMethod === 'otp' ? 'bg-vantage-forest text-white shadow-sm' : 'text-vantage-stone hover:text-vantage-ink'
               }`}
               onClick={() => {
                 setAuthMethod('otp')
@@ -218,7 +219,7 @@ function LoginForm() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
-                  <Link href="/forgot-password" className="text-xs text-gray-700 hover:text-gray-900 hover:underline">
+                  <Link href="/forgot-password" className="text-xs text-vantage-stone hover:text-vantage-ink hover:underline">
                     Forgot password?
                   </Link>
                 </div>
@@ -240,14 +241,14 @@ function LoginForm() {
               <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">{error}</div>
             )}
             {authMethod === 'otp' && emailSent ? (
-              <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+              <div className="text-sm text-vantage-stone bg-vantage-surface p-3 rounded-[10px]">
                 We sent a sign-in link to <strong>{email}</strong>. Click the link in that email to sign in.
                 You can close this tab after opening the link.
               </div>
             ) : null}
             <Button
               type="submit"
-              className="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium"
+              className="w-full bg-vantage-forest hover:bg-vantage-forest-deep text-white font-medium"
               disabled={loading || (authMethod === 'password' && password.trim().length === 0)}
             >
               {authMethod === 'password'
@@ -270,7 +271,7 @@ function LoginForm() {
                 Use a different email
               </Button>
             )}
-            <div className="text-center text-xs text-gray-500 pt-2">
+            <div className="text-center text-xs text-vantage-muted pt-2">
               {authMethod === 'password'
                 ? 'Password is the primary sign-in method. Use Email Link if needed.'
                 : 'Email Link is available as a fallback sign-in method.'}
@@ -285,10 +286,10 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
-        <Card className="w-full max-w-md border border-gray-200 shadow-lg">
+      <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
+        <Card className="w-full max-w-md border border-vantage-border shadow-card">
           <CardContent className="p-6">
-            <div className="text-center text-gray-500">Loading...</div>
+            <div className="text-center text-vantage-muted">Loading...</div>
           </CardContent>
         </Card>
       </div>

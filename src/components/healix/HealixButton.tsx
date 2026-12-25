@@ -137,9 +137,9 @@ export function HealixButton({
         variant="outline"
         size="sm"
         onClick={() => setHealixPanelOpen(!open)}
-        className="gap-2"
+        className="gap-2 rounded-full border-vantage-pale-border bg-vantage-pale text-vantage-forest hover:bg-[#DCFCE7] hover:text-vantage-forest"
       >
-        <Sparkles className="h-4 w-4" />
+        <Sparkles className="h-4 w-4 text-vantage-action" />
         <span className="hidden sm:inline">Healix</span>
       </Button>
       <HealixPanel

@@ -28,7 +28,7 @@ export default async function AppointmentOptimizationPage() {
       <PageIntro
         description="Open slots, outreach waves, and fill status. Patients reschedule via the portal only."
         actions={
-          <Link href="/settings" className="text-sm text-blue-600 hover:underline">
+          <Link href="/settings" className="text-sm text-vantage-forest hover:underline">
             Outbound agent settings
           </Link>
         }

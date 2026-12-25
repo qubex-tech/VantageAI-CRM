@@ -26,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body className="font-sans antialiased bg-white text-gray-900 overflow-x-hidden">
+      <body className="font-sans antialiased bg-vantage-cream text-vantage-ink overflow-x-hidden">
         <Analytics />
         <SpeedInsights />
         {children}

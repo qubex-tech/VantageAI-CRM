@@ -52,7 +52,7 @@ export function LogoutButton({ variant = 'default' }: LogoutButtonProps) {
       variant="ghost"
       onClick={handleLogout}
       disabled={loading}
-      className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+      className="w-full justify-start text-vantage-stone hover:text-vantage-ink hover:bg-vantage-surface"
     >
       <LogOut className="mr-2 h-4 w-4" />
       {loading ? 'Signing out...' : 'Sign Out'}

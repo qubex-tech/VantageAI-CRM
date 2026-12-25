@@ -63,12 +63,12 @@ export function ListsPageClient({ initialLists }: { initialLists: PatientListSum
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-vantage-stone">
           Build patient lists (CSV or one-by-one) and use them in workflow automations.
         </p>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-gray-900 hover:bg-gray-800 text-white">
+            <Button className="bg-vantage-forest hover:bg-vantage-forest-deep text-white">
               <Plus className="mr-2 h-4 w-4" />
               New List
             </Button>
@@ -130,7 +130,7 @@ export function ListsPageClient({ initialLists }: { initialLists: PatientListSum
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lists.map((list) => (
             <Link key={list.id} href={`/lists/${list.id}`}>
-              <Card className="h-full transition-colors hover:border-gray-400">
+              <Card className="h-full transition-colors hover:border-vantage-pale-border">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">{list.name}</CardTitle>
                   {list.description && (
@@ -138,7 +138,7 @@ export function ListsPageClient({ initialLists }: { initialLists: PatientListSum
                   )}
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <div className="flex items-center gap-2 text-sm text-vantage-stone">
                     <Users className="h-4 w-4" />
                     {list.memberCount} {list.memberCount === 1 ? 'patient' : 'patients'}
                   </div>

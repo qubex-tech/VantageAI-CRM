@@ -7,6 +7,21 @@
   --healix-panel-width: 0px;
   --healix-panel-width-lg: 0px;
   --sidebar-width: 256px; /* 64 * 4 = 256px (md:ml-64) */
+
+  --vantage-forest: #14532D;
+  --vantage-forest-deep: #0E3F22;
+  --vantage-action: #15803D;
+  --vantage-mint: #86EFAC;
+  --vantage-pale: #ECFDF3;
+  --vantage-pale-border: #BBF7D0;
+  --vantage-cream: #FAF7F0;
+  --vantage-surface: #F4EFE4;
+  --vantage-white: #FFFFFF;
+  --vantage-border: #E7E1D4;
+  --vantage-ink: #1C1917;
+  --vantage-stone: #57534E;
+  --vantage-muted: #78716C;
+  --vantage-gray: #6B7280;
 }
 
 /* Main content area should adjust width when Healix is open */
@@ -34,26 +49,26 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 42 50% 96.1%;
+    --foreground: 24 9.8% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 24 9.8% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --popover-foreground: 24 9.8% 10%;
+    --primary: 143.8 61.2% 20.2%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 41.2 42.1% 92.5%;
+    --secondary-foreground: 24 9.8% 10%;
+    --muted: 41.2 42.1% 92.5%;
+    --muted-foreground: 25 5.3% 44.7%;
+    --accent: 144.7 81% 95.9%;
+    --accent-foreground: 143.8 61.2% 20.2%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --radius: 0.75rem;
+    --border: 41.1 28.4% 86.9%;
+    --input: 41.1 28.4% 86.9%;
+    --ring: 143.8 61.2% 20.2%;
+    --radius: 0.875rem;
   }
 
   /* Dark mode disabled - we use light mode only */
@@ -64,7 +79,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-white text-gray-900;
+    @apply bg-vantage-cream text-vantage-ink;
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -76,7 +91,7 @@
   /* Notion-like smooth scrolling */
   html {
     scroll-behavior: smooth;
-    background-color: white;
+    background-color: var(--vantage-cream);
     color-scheme: light;
     overflow-x: hidden;
     width: 100%;
@@ -129,3 +144,127 @@
   }
 }
 
+/*
+ * Visual remapping of the previous gray/slate language onto VantageAI brand tokens.
+ * Class names stay the same so existing markup, tests, and behavior are unchanged.
+ */
+@layer utilities {
+  .text-gray-900,
+  .text-slate-900,
+  .text-gray-800,
+  .hover\:text-gray-900:hover,
+  .hover\:text-slate-900:hover,
+  .hover\:text-gray-800:hover,
+  .hover\:text-slate-800:hover,
+  .focus\:text-gray-900:focus,
+  .data-\[state\=active\]\:text-gray-900[data-state="active"] {
+    color: var(--vantage-ink);
+  }
+
+  .text-gray-700,
+  .text-slate-700,
+  .text-gray-600,
+  .text-slate-600,
+  .hover\:text-gray-700:hover,
+  .hover\:text-slate-700:hover,
+  .hover\:text-gray-600:hover {
+    color: var(--vantage-stone);
+  }
+
+  .text-gray-500,
+  .text-slate-500,
+  .fill-gray-500,
+  .data-\[state\=open\]\:text-gray-500[data-state="open"] {
+    color: var(--vantage-muted);
+  }
+
+  .text-gray-400,
+  .text-slate-400 {
+    color: #A8A29E;
+  }
+
+  .text-gray-300,
+  .text-slate-300 {
+    color: #D6D3D1;
+  }
+
+  .bg-gray-900,
+  .bg-slate-900,
+  .hover\:bg-gray-800:hover,
+  .hover\:bg-slate-800:hover,
+  .active\:bg-slate-700:active,
+  .data-\[state\=checked\]\:bg-gray-900[data-state="checked"] {
+    background-color: var(--vantage-forest);
+  }
+
+  .hover\:bg-gray-800:hover,
+  .hover\:bg-slate-800:hover {
+    background-color: var(--vantage-forest-deep);
+  }
+
+  .bg-gray-50,
+  .bg-slate-50,
+  .bg-gray-100,
+  .bg-slate-100,
+  .bg-gray-50\/50,
+  .bg-gray-50\/80,
+  .bg-gray-50\/30,
+  .bg-gray-100\/95,
+  .hover\:bg-gray-50:hover,
+  .hover\:bg-slate-50:hover,
+  .hover\:bg-gray-100:hover,
+  .hover\:bg-gray-50\/80:hover,
+  .focus\:bg-gray-100:focus,
+  .active\:bg-gray-100:active,
+  .data-\[state\=open\]\:bg-gray-100[data-state="open"] {
+    background-color: var(--vantage-surface);
+  }
+
+  .bg-gray-200,
+  .bg-slate-300,
+  .hover\:bg-gray-200:hover,
+  .data-\[state\=unchecked\]\:bg-gray-200[data-state="unchecked"] {
+    background-color: #E7E1D4;
+  }
+
+  .bg-gray-300,
+  .bg-gray-400,
+  .bg-slate-400 {
+    background-color: #D6D3D1;
+  }
+
+  .border-gray-100,
+  .border-gray-200,
+  .border-slate-200,
+  .border-gray-300,
+  .border-slate-300,
+  .border-gray-200\/60,
+  .hover\:border-gray-200:hover,
+  .hover\:border-gray-300:hover,
+  .hover\:border-gray-400:hover,
+  .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+  .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--vantage-border);
+  }
+
+  .border-gray-900 {
+    border-color: var(--vantage-forest);
+  }
+
+  .ring-gray-200,
+  .focus\:ring-gray-200:focus,
+  .focus\:ring-gray-500:focus,
+  .focus-visible\:ring-gray-900:focus-visible,
+  .focus\:ring-gray-900:focus,
+  .hover\:ring-gray-300:hover {
+    --tw-ring-color: var(--vantage-forest);
+  }
+
+  .shadow-gray-200\/50,
+  .hover\:shadow-gray-200\/60:hover {
+    --tw-shadow-color: rgba(28, 25, 23, 0.06);
+    --tw-shadow: 0 1px 3px var(--tw-shadow-color);
+    --tw-shadow-colored: 0 1px 3px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+}

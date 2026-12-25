@@ -35,9 +35,9 @@ export function DashboardFrontDeskMetrics({
       icon: Phone,
       value: callsHandled,
       detail: periodDetail,
-      accent: 'text-lime-500',
-      iconBg: 'bg-lime-50',
-      iconColor: 'text-lime-600',
+      accent: 'text-vantage-forest',
+      iconBg: 'bg-vantage-pale',
+      iconColor: 'text-vantage-action',
     },
     {
       title: 'Calls Transferred',
@@ -71,12 +71,12 @@ export function DashboardFrontDeskMetrics({
         return (
           <Card
             key={metric.title}
-            className="border border-gray-100 bg-white shadow-lg shadow-gray-200/50 transition-shadow hover:shadow-xl hover:shadow-gray-200/60"
+            className="border border-vantage-border bg-white shadow-card transition-shadow hover:shadow-md"
           >
             <CardHeader className="pb-2 p-4 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-0.5 sm:space-y-1">
-                  <CardTitle className="text-sm font-medium text-gray-600">
+                  <CardTitle className="text-sm font-medium text-vantage-stone">
                     {metric.title}
                   </CardTitle>
                   <CardDescription className="text-xs leading-relaxed hidden sm:block">
@@ -92,7 +92,7 @@ export function DashboardFrontDeskMetrics({
               <div className={`text-3xl sm:text-4xl font-bold tracking-tight ${metric.accent}`}>
                 {metric.value.toLocaleString()}
               </div>
-              <p className="mt-1 sm:mt-2 text-xs text-gray-500">{metric.detail}</p>
+              <p className="mt-1 sm:mt-2 text-xs text-vantage-muted">{metric.detail}</p>
             </CardContent>
           </Card>
         )

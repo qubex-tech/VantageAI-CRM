@@ -131,19 +131,19 @@ export function DashboardCallFeed({
   return (
     <section className="mt-8">
       <div className="mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Feed</h2>
-        <p className="text-sm text-gray-500">Inbound front desk activity</p>
+        <h2 className="text-lg font-semibold text-vantage-ink">Feed</h2>
+        <p className="text-sm text-vantage-muted">Inbound front desk activity</p>
       </div>
 
       {items.length === 0 && !loading ? (
-        <div className="rounded-xl border border-gray-100 bg-white p-6 text-sm text-gray-500 shadow-lg shadow-gray-200/50">
+        <div className="rounded-[14px] border border-vantage-border bg-white p-6 text-sm text-vantage-muted shadow-card">
           No inbound calls in this range.
         </div>
       ) : (
         <div className="space-y-6">
           {groups.map((group) => (
             <div key={group.key}>
-              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-400">
+              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-vantage-muted">
                 {group.label}
               </h3>
               <div className="space-y-3">
@@ -166,7 +166,7 @@ export function DashboardCallFeed({
           {Array.from({ length: 2 }).map((_, index) => (
             <div
               key={index}
-              className="h-24 rounded-xl border border-gray-100 bg-white shadow-lg shadow-gray-200/50 animate-pulse"
+              className="h-24 rounded-[14px] border border-vantage-border bg-white shadow-card animate-pulse"
             />
           ))}
         </div>

@@ -18,7 +18,7 @@ const TRANSFER_BADGE: Record<
 > = {
   none: {
     label: 'Not transferred',
-    className: 'bg-gray-100 text-gray-600',
+    className: 'bg-vantage-surface text-vantage-stone border border-vantage-border',
     Icon: Phone,
   },
   successful: {
@@ -34,9 +34,9 @@ const TRANSFER_BADGE: Record<
 }
 
 const PATIENT_TYPE_BADGE: Record<CallFeedPatientType, string> = {
-  'New Patient': 'bg-lime-50 text-lime-700',
+  'New Patient': 'bg-vantage-pale text-vantage-forest border border-vantage-pale-border',
   'Existing Patient': 'bg-sky-50 text-sky-700',
-  Other: 'bg-gray-100 text-gray-600',
+  Other: 'bg-vantage-surface text-vantage-stone border border-vantage-border',
 }
 
 function formatDuration(seconds: number): string {
@@ -69,15 +69,15 @@ export function DashboardCallFeedItem({
   const body = (
     <article
       className={cn(
-        'rounded-xl border border-gray-100 bg-white p-4 shadow-lg shadow-gray-200/50 transition-shadow sm:p-5',
-        href && 'hover:shadow-xl hover:shadow-gray-200/60',
+        'rounded-[14px] border border-vantage-border bg-white p-4 shadow-card transition-shadow sm:p-5',
+        href && 'hover:shadow-md',
         item.transferStatus === 'unsuccessful' && 'border-l-4 border-l-red-500'
       )}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate text-sm font-semibold text-gray-900">
+            <h3 className="truncate text-sm font-semibold text-vantage-ink">
               {item.callerDisplayName}
             </h3>
             <span
@@ -89,13 +89,13 @@ export function DashboardCallFeedItem({
               {item.patientType}
             </span>
             {item.callerPhone && item.callerPhone !== item.callerDisplayName ? (
-              <span className="text-xs text-gray-400">{item.callerPhone}</span>
+              <span className="text-xs text-vantage-muted">{item.callerPhone}</span>
             ) : null}
           </div>
           <p
             className={cn(
               'mt-1.5 text-sm leading-relaxed',
-              item.summary ? 'text-gray-700' : 'text-gray-400 italic'
+              item.summary ? 'text-vantage-stone' : 'text-vantage-muted italic'
             )}
           >
             {item.summary ?? 'Summary not available yet'}
@@ -143,13 +143,13 @@ export function DashboardCallFeedItem({
               {badge.label}
             </span>
           ) : null}
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-vantage-muted">
             {relativeTime}
-            <span className="mx-1 text-gray-300">·</span>
+            <span className="mx-1 text-vantage-border">·</span>
             {formatClock(item.startedAt, timeZone)}
             {item.durationSeconds != null ? (
               <>
-                <span className="mx-1 text-gray-300">·</span>
+                <span className="mx-1 text-vantage-border">·</span>
                 {formatDuration(item.durationSeconds)}
               </>
             ) : null}
@@ -162,7 +162,7 @@ export function DashboardCallFeedItem({
   if (!href) return body
 
   return (
-    <Link href={href} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">
+    <Link href={href} className="block rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vantage-forest focus-visible:ring-offset-2">
       {body}
     </Link>
   )

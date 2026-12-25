@@ -67,7 +67,7 @@ export function AriaScribeSettings({ practiceId }: AriaScribeSettingsProps) {
   }
 
   return (
-    <Card className="border border-gray-200">
+    <Card className="border border-vantage-border">
       <CardHeader>
         <CardTitle>Aria — Scribe Agent</CardTitle>
         <CardDescription>
@@ -76,12 +76,12 @@ export function AriaScribeSettings({ practiceId }: AriaScribeSettingsProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-100 bg-gray-50 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 rounded-[12px] border border-vantage-border bg-vantage-surface px-4 py-3">
           <div className="space-y-1">
-            <Label htmlFor="aria-enabled" className="text-sm font-medium text-gray-900">
+            <Label htmlFor="aria-enabled" className="text-sm font-medium text-vantage-ink">
               Enable Aria
             </Label>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-vantage-muted">
               Off by default. Mobile capture and scribe APIs stay unavailable until enabled.
             </p>
           </div>
