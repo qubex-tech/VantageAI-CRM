@@ -80,7 +80,7 @@ export function HealixCommandCenter({ context, frontDeskStats }: HealixCommandCe
                 }
               }}
               placeholder="Ask Healix…"
-              className="border-0 bg-transparent shadow-none focus-visible:ring-0 py-5 text-sm placeholder:text-vantage-muted min-w-0"
+              className="border-0 bg-transparent shadow-none focus-visible:ring-0 py-5 text-sm placeholder:text-vantage-stone min-w-0"
               aria-label="Message Healix"
             />
           </div>
@@ -99,26 +99,26 @@ export function HealixCommandCenter({ context, frontDeskStats }: HealixCommandCe
             <div className="flex flex-col items-center gap-0.5 rounded-lg bg-vantage-pale py-2">
               <Phone className="h-3.5 w-3.5 text-vantage-action" />
               <span className="text-sm font-semibold text-vantage-forest">{frontDeskStats.callsHandled}</span>
-              <span className="text-[10px] text-vantage-muted text-center leading-tight">
+              <span className="text-[10px] text-vantage-stone text-center leading-tight">
                 Calls ({frontDeskStats.periodLabel ?? `${frontDeskStats.days}d`})
               </span>
             </div>
             <div className="flex flex-col items-center gap-0.5 rounded-lg bg-vantage-surface py-2">
               <PhoneForwarded className="h-3.5 w-3.5 text-orange-400" />
               <span className="text-sm font-semibold text-orange-400">{frontDeskStats.transfersSuccessful}</span>
-              <span className="text-[10px] text-vantage-muted text-center leading-tight">Transferred</span>
+              <span className="text-[10px] text-vantage-stone text-center leading-tight">Transferred</span>
             </div>
             <div className="flex flex-col items-center gap-0.5 rounded-lg bg-vantage-surface py-2">
               <PhoneOff className="h-3.5 w-3.5 text-red-600" />
               <span className="text-sm font-semibold text-red-600">{frontDeskStats.transfersUnsuccessful}</span>
-              <span className="text-[10px] text-vantage-muted text-center leading-tight">Failed</span>
+              <span className="text-[10px] text-vantage-stone text-center leading-tight">Failed</span>
             </div>
           </div>
         )}
 
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {frontDeskStats && (
-            <span className="text-xs text-vantage-muted hidden sm:flex flex-wrap items-center gap-3">
+            <span className="text-xs text-vantage-stone hidden sm:flex flex-wrap items-center gap-3">
               <span className="flex items-center gap-1">
                 <Phone className="h-3.5 w-3.5 text-vantage-action" />
                 <span>

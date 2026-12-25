@@ -162,7 +162,7 @@ function LoginForm() {
         <CardHeader className="text-center pb-4">
           <img src="/logo.png" alt="Vantage AI" className="mx-auto mb-3 h-7 w-auto" />
           <CardTitle className="text-xl font-semibold text-vantage-ink">Vantage AI</CardTitle>
-          <CardDescription className="text-sm text-vantage-muted mt-1">
+          <CardDescription className="text-sm text-vantage-stone mt-1">
             {authMethod === 'password'
               ? 'Sign in with your email and password'
               : emailSent
@@ -271,7 +271,7 @@ function LoginForm() {
                 Use a different email
               </Button>
             )}
-            <div className="text-center text-xs text-vantage-muted pt-2">
+            <div className="text-center text-xs text-vantage-stone pt-2">
               {authMethod === 'password'
                 ? 'Password is the primary sign-in method. Use Email Link if needed.'
                 : 'Email Link is available as a fallback sign-in method.'}
@@ -289,7 +289,7 @@ export default function LoginPage() {
       <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
         <Card className="w-full max-w-md border border-vantage-border shadow-card">
           <CardContent className="p-6">
-            <div className="text-center text-vantage-muted">Loading...</div>
+            <div className="text-center text-vantage-stone">Loading...</div>
           </CardContent>
         </Card>
       </div>

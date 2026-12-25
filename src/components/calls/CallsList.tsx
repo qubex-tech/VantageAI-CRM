@@ -146,14 +146,14 @@ export function CallsList({ initialCalls, initialReviewedCallIds = [], error: in
     switch (status.toLowerCase()) {
       case 'ended':
       case 'completed':
-        return 'bg-vantage-pale text-vantage-forest border border-vantage-pale-border'
+        return 'bg-green-100 text-green-700'
       case 'in-progress':
       case 'ongoing':
-        return 'bg-vantage-pale text-vantage-forest border border-vantage-pale-border'
+        return 'bg-blue-100 text-blue-700'
       case 'registered':
-        return 'bg-vantage-surface text-vantage-stone border border-vantage-border'
+        return 'bg-gray-100 text-gray-700'
       default:
-        return 'bg-vantage-surface text-vantage-stone border border-vantage-border'
+        return 'bg-gray-100 text-gray-700'
     }
   }
 
@@ -199,12 +199,12 @@ export function CallsList({ initialCalls, initialReviewedCallIds = [], error: in
             const callerDisplayName = call.callerDisplayName || 'Unknown Caller'
             return (
             <Link key={call.call_id} href={`/calls/${call.call_id}`}>
-              <Card className={`border shadow-card hover:shadow-md transition-all cursor-pointer ${isUnread ? 'border-vantage-pale-border bg-vantage-pale/50' : 'border-vantage-border hover:border-vantage-pale-border'}`}>
+              <Card className={`border shadow-card hover:shadow-md transition-all cursor-pointer ${isUnread ? 'border-blue-200 bg-blue-50/30' : 'border-vantage-border hover:border-vantage-pale-border'}`}>
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       {isUnread && (
-                        <span className="flex h-2 w-2 flex-shrink-0 rounded-full bg-vantage-action" title="Unread" aria-hidden />
+                        <span className="flex h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" title="Unread" aria-hidden />
                       )}
                       <CardTitle className="text-base font-semibold text-vantage-ink truncate">
                         {patientTypeLabel}: {callerDisplayName}
@@ -212,7 +212,7 @@ export function CallsList({ initialCalls, initialReviewedCallIds = [], error: in
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       {isUnread && (
-                        <span className="text-xs font-medium text-vantage-action">New</span>
+                        <span className="text-xs font-medium text-blue-600">New</span>
                       )}
                       <span className={`inline-block text-xs px-2 py-1 rounded-full font-semibold ${getStatusColor(call.call_status)}`}>
                         {call.call_status}

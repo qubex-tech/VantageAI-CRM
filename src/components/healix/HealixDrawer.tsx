@@ -341,7 +341,7 @@ export function HealixDrawer({ open, onOpenChange, context }: HealixDrawerProps)
                   message.role === 'user'
                     ? 'bg-vantage-forest text-white'
                     : message.role === 'tool'
-                    ? 'bg-vantage-pale text-vantage-forest border border-vantage-pale-border'
+                    ? 'bg-blue-50 text-blue-900 border border-blue-200'
                     : 'bg-vantage-surface text-vantage-ink'
                 )}
               >

@@ -592,7 +592,7 @@ export function HealixPanel({
                   key={idx}
                   className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-white border border-vantage-border rounded-full"
                 >
-                  <span className="text-vantage-muted">{chip.label}:</span>
+                  <span className="text-vantage-stone">{chip.label}:</span>
                   <span className="text-vantage-ink">{chip.value}</span>
                 </div>
               ))}
@@ -657,7 +657,7 @@ export function HealixPanel({
                 message.role === 'user'
                   ? 'bg-vantage-forest text-white'
                   : message.role === 'tool'
-                  ? 'bg-vantage-pale text-vantage-forest border border-vantage-pale-border'
+                  ? 'bg-blue-50 text-blue-900 border border-blue-200'
                   : 'bg-vantage-surface text-vantage-ink'
               )}
             >

@@ -133,7 +133,7 @@ export function AppointmentOptimizationDashboard() {
 
       <div className="space-y-4">
         {slots.length === 0 && !loading && (
-          <p className="text-sm text-vantage-muted py-8 text-center">No open slots in this view.</p>
+          <p className="text-sm text-vantage-stone py-8 text-center">No open slots in this view.</p>
         )}
         {slots.map((slot) => (
           <Card key={slot.id} className="border border-vantage-border">
@@ -158,7 +158,7 @@ export function AppointmentOptimizationDashboard() {
             <CardContent className="space-y-3">
               {slot.waves.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-vantage-muted mb-1">Waves</p>
+                  <p className="text-xs font-medium text-vantage-stone mb-1">Waves</p>
                   <div className="flex flex-wrap gap-2">
                     {slot.waves.map((w) => (
                       <span
@@ -173,7 +173,7 @@ export function AppointmentOptimizationDashboard() {
               )}
               {slot.attempts.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-vantage-muted mb-1">Recent outreach</p>
+                  <p className="text-xs font-medium text-vantage-stone mb-1">Recent outreach</p>
                   <ul className="text-sm space-y-1">
                     {slot.attempts.slice(0, 8).map((a) => (
                       <li key={a.id} className="text-vantage-stone">

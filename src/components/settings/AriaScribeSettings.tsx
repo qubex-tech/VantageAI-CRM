@@ -81,7 +81,7 @@ export function AriaScribeSettings({ practiceId }: AriaScribeSettingsProps) {
             <Label htmlFor="aria-enabled" className="text-sm font-medium text-vantage-ink">
               Enable Aria
             </Label>
-            <p className="text-xs text-vantage-muted">
+            <p className="text-xs text-vantage-stone">
               Off by default. Mobile capture and scribe APIs stay unavailable until enabled.
             </p>
           </div>

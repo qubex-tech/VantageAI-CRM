@@ -19,7 +19,7 @@ export function PageIntro({ description, actions, className }: PageIntroProps) {
     >
       {description ? (
         typeof description === 'string' ? (
-          <p className="text-sm text-vantage-muted">{description}</p>
+          <p className="text-sm text-vantage-stone">{description}</p>
         ) : (
           description
         )

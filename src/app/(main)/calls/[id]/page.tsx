@@ -102,14 +102,14 @@ export default async function CallDetailPage({
     switch (status.toLowerCase()) {
       case 'ended':
       case 'completed':
-        return 'bg-vantage-pale text-vantage-forest'
+        return 'bg-green-100 text-green-700'
       case 'in-progress':
       case 'ongoing':
-        return 'bg-vantage-pale text-vantage-forest'
+        return 'bg-blue-100 text-blue-700'
       case 'registered':
-        return 'bg-vantage-surface text-vantage-stone'
+        return 'bg-gray-100 text-gray-700'
       default:
-        return 'bg-vantage-surface text-vantage-stone'
+        return 'bg-gray-100 text-gray-700'
     }
   }
 
@@ -118,7 +118,7 @@ export default async function CallDetailPage({
       <MarkCallReviewed callId={callId} />
       <div className="mb-8">
         <h1 className="text-2xl font-semibold text-vantage-ink mb-1">Call Details</h1>
-        <p className="text-sm text-vantage-muted">
+        <p className="text-sm text-vantage-stone">
           Call ID: {call.call_id}
         </p>
       </div>

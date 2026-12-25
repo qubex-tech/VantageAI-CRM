@@ -132,7 +132,7 @@ export function DashboardCallFeed({
     <section className="mt-8">
       <div className="mb-4">
         <h2 className="text-lg font-semibold text-vantage-ink">Feed</h2>
-        <p className="text-sm text-vantage-muted">Inbound front desk activity</p>
+        <p className="text-sm text-vantage-stone">Inbound front desk activity</p>
       </div>
 
       {items.length === 0 && !loading ? (
@@ -143,7 +143,7 @@ export function DashboardCallFeed({
         <div className="space-y-6">
           {groups.map((group) => (
             <div key={group.key}>
-              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-vantage-muted">
+              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-vantage-stone">
                 {group.label}
               </h3>
               <div className="space-y-3">

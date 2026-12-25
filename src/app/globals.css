@@ -175,12 +175,13 @@
   .text-slate-500,
   .fill-gray-500,
   .data-\[state\=open\]\:text-gray-500[data-state="open"] {
-    color: var(--vantage-muted);
+    /* Stone keeps WCAG AA on cream and warm surfaces; muted/gray fail there. */
+    color: var(--vantage-stone);
   }
 
   .text-gray-400,
   .text-slate-400 {
-    color: #A8A29E;
+    color: var(--vantage-stone);
   }
 
   .text-gray-300,

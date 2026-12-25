@@ -309,7 +309,7 @@ export function AutomationsPage({ initialRules, practiceId, userId }: Automation
       <div className="flex justify-between items-center pt-6 pb-4 pl-6">
         <div>
           <h2 className="text-xl font-semibold mb-1">Automation Rules</h2>
-          <p className="text-sm text-vantage-muted">Create rules to automate workflows</p>
+          <p className="text-sm text-vantage-stone">Create rules to automate workflows</p>
         </div>
         <div className="flex gap-2">
           <Button
@@ -581,25 +581,25 @@ export function AutomationsPage({ initialRules, practiceId, userId }: Automation
                   <div className="text-sm font-medium mb-2">Runs</div>
                   <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                     <div className="rounded-[10px] border border-vantage-border bg-vantage-surface p-3">
-                      <div className="text-xs text-vantage-muted">Completed</div>
+                      <div className="text-xs text-vantage-stone">Completed</div>
                       <div className="text-lg font-semibold text-vantage-forest">
                         {rule.runStats?.succeeded ?? 0}
                       </div>
                     </div>
                     <div className="rounded-[10px] border border-vantage-border bg-vantage-surface p-3">
-                      <div className="text-xs text-vantage-muted">Failed</div>
+                      <div className="text-xs text-vantage-stone">Failed</div>
                       <div className="text-lg font-semibold">
                         {rule.runStats?.failed ?? 0}
                       </div>
                     </div>
                     <div className="rounded-[10px] border border-vantage-border bg-vantage-surface p-3">
-                      <div className="text-xs text-vantage-muted">In progress</div>
+                      <div className="text-xs text-vantage-stone">In progress</div>
                       <div className="text-lg font-semibold">
                         {rule.runStats?.running ?? 0}
                       </div>
                     </div>
                     <div className="rounded-[10px] border border-vantage-border bg-vantage-surface p-3">
-                      <div className="text-xs text-vantage-muted">Avg duration</div>
+                      <div className="text-xs text-vantage-stone">Avg duration</div>
                       <div className="text-lg font-semibold">
                         {formatDuration(rule.runStats?.averageDurationMs)}
                       </div>
