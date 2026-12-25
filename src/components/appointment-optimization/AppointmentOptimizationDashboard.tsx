@@ -98,34 +98,34 @@ export function AppointmentOptimizationDashboard() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">Open slots</CardTitle>
+              <CardTitle className="text-sm font-medium text-vantage-stone">Open slots</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold">{stats.open}</p>
+              <p className="text-2xl font-semibold text-vantage-forest">{stats.open}</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">Filled</CardTitle>
+              <CardTitle className="text-sm font-medium text-vantage-stone">Filled</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold">{stats.filled}</p>
+              <p className="text-2xl font-semibold text-vantage-forest">{stats.filled}</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">Exhausted</CardTitle>
+              <CardTitle className="text-sm font-medium text-vantage-stone">Exhausted</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold">{stats.exhausted}</p>
+              <p className="text-2xl font-semibold text-vantage-ink">{stats.exhausted}</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">Outreach sent</CardTitle>
+              <CardTitle className="text-sm font-medium text-vantage-stone">Outreach sent</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold">{stats.totalAttempts}</p>
+              <p className="text-2xl font-semibold text-vantage-forest">{stats.totalAttempts}</p>
             </CardContent>
           </Card>
         </div>
@@ -133,17 +133,17 @@ export function AppointmentOptimizationDashboard() {
 
       <div className="space-y-4">
         {slots.length === 0 && !loading && (
-          <p className="text-sm text-gray-500 py-8 text-center">No open slots in this view.</p>
+          <p className="text-sm text-vantage-stone py-8 text-center">No open slots in this view.</p>
         )}
         {slots.map((slot) => (
-          <Card key={slot.id} className="border border-gray-200">
+          <Card key={slot.id} className="border border-vantage-border">
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <CardTitle className="text-base">
                     {format(new Date(slot.slotStart), 'EEE MMM d, h:mm a')} — {slot.appointmentType}
                   </CardTitle>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-vantage-muted mt-1">
                     {slot.durationMinutes} min · {slot.status} · {slot.patientsContacted} contacted ·{' '}
                     {slot.wavesSent} wave(s) · conversion {conversionRate(slot)}
                   </p>
@@ -158,12 +158,12 @@ export function AppointmentOptimizationDashboard() {
             <CardContent className="space-y-3">
               {slot.waves.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1">Waves</p>
+                  <p className="text-xs font-medium text-vantage-stone mb-1">Waves</p>
                   <div className="flex flex-wrap gap-2">
                     {slot.waves.map((w) => (
                       <span
                         key={w.waveNumber}
-                        className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700"
+                        className="text-xs px-2 py-1 rounded-full bg-vantage-surface text-vantage-stone border border-vantage-border"
                       >
                         Wave {w.waveNumber}: {w.status} ({w.patientsTargeted} patients)
                       </span>
@@ -173,10 +173,10 @@ export function AppointmentOptimizationDashboard() {
               )}
               {slot.attempts.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1">Recent outreach</p>
+                  <p className="text-xs font-medium text-vantage-stone mb-1">Recent outreach</p>
                   <ul className="text-sm space-y-1">
                     {slot.attempts.slice(0, 8).map((a) => (
-                      <li key={a.id} className="text-gray-700">
+                      <li key={a.id} className="text-vantage-stone">
                         Wave {a.waveNumber}: {a.patient.name} — {a.channel} — {a.status}
                         {a.sentAt ? ` · ${format(new Date(a.sentAt), 'MMM d h:mm a')}` : ''}
                       </li>

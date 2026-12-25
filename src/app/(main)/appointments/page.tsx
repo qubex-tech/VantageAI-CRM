@@ -58,9 +58,9 @@ export default async function AppointmentsPage({
         <PageIntro
           description={date ? format(date, 'MMMM d, yyyy') : 'Upcoming appointments'}
         />
-        <Card className="border border-gray-200">
+        <Card className="border border-vantage-border">
           <CardContent className="py-12 text-center">
-            <p className="text-sm text-gray-500">No appointments scheduled</p>
+            <p className="text-sm text-vantage-muted">No appointments scheduled</p>
           </CardContent>
         </Card>
       </div>

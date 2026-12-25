@@ -18,7 +18,7 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -54,6 +54,21 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        vantage: {
+          forest: "#14532D",
+          "forest-deep": "#0E3F22",
+          action: "#15803D",
+          mint: "#86EFAC",
+          pale: "#ECFDF3",
+          "pale-border": "#BBF7D0",
+          cream: "#FAF7F0",
+          surface: "#F4EFE4",
+          border: "#E7E1D4",
+          ink: "#1C1917",
+          stone: "#57534E",
+          muted: "#78716C",
+          gray: "#6B7280",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -69,6 +84,9 @@ const config = {
         "2xl": "1.5rem", // 24px
         "3xl": "2rem", // 32px
         full: "9999px",
+      },
+      boxShadow: {
+        card: "0 1px 3px rgba(28, 25, 23, 0.04)",
       },
       keyframes: {
         "accordion-down": {
@@ -90,4 +108,3 @@ const config = {
 } satisfies Config
 
 export default config
-

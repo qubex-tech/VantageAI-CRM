@@ -56,11 +56,11 @@ export function BottomNav() {
         />
       )}
       
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white/95 backdrop-blur-sm md:hidden safe-area-pb">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-vantage-border bg-white/95 backdrop-blur-sm md:hidden safe-area-pb">
         {moreOpen && (
           <div 
             ref={menuRef}
-            className="absolute bottom-full left-0 right-0 bg-white border-t border-gray-200 shadow-lg rounded-t-2xl px-4 py-3 animate-in slide-in-from-bottom-2 duration-200"
+            className="absolute bottom-full left-0 right-0 bg-white border-t border-vantage-border shadow-lg rounded-t-2xl px-4 py-3 animate-in slide-in-from-bottom-2 duration-200"
           >
             <div className="grid grid-cols-3 gap-2">
               {moreNavItems.map((item) => {
@@ -72,8 +72,8 @@ export function BottomNav() {
                     className={cn(
                       "flex flex-col items-center justify-center gap-1.5 px-3 py-3 text-xs rounded-xl transition-colors",
                       isActive
-                        ? "bg-gray-100 text-gray-900 font-semibold"
-                        : "text-gray-600 hover:bg-gray-50 active:bg-gray-100"
+                        ? "bg-vantage-pale text-vantage-forest font-semibold"
+                        : "text-vantage-stone hover:bg-vantage-surface active:bg-vantage-pale"
                     )}
                   >
                     <span className={cn("font-medium", isActive && "font-semibold")}>{item.label}</span>
@@ -94,13 +94,13 @@ export function BottomNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 min-w-[56px] text-[11px] transition-colors rounded-lg active:bg-gray-100",
+                  "flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 min-w-[56px] text-[11px] transition-colors rounded-lg active:bg-vantage-pale",
                   isActive
-                    ? "text-gray-900"
-                    : "text-gray-500"
+                    ? "text-vantage-forest"
+                    : "text-vantage-stone"
                 )}
               >
-                <Icon className={cn("h-6 w-6", isActive ? "text-gray-900" : "text-gray-400")} />
+                <Icon className={cn("h-6 w-6", isActive ? "text-vantage-action" : "text-vantage-stone")} />
                 <span className={cn("font-medium", isActive && "font-semibold")}>{item.label}</span>
               </Link>
             )
@@ -109,13 +109,13 @@ export function BottomNav() {
           <button
             onClick={() => setMoreOpen(!moreOpen)}
             className={cn(
-              "flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 min-w-[56px] text-[11px] transition-colors rounded-lg active:bg-gray-100",
+              "flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 min-w-[56px] text-[11px] transition-colors rounded-lg active:bg-vantage-pale",
               isMoreActive || moreOpen
-                ? "text-gray-900"
-                : "text-gray-500"
+                ? "text-vantage-forest"
+                : "text-vantage-stone"
             )}
           >
-            <MoreHorizontal className={cn("h-6 w-6", (isMoreActive || moreOpen) ? "text-gray-900" : "text-gray-400")} />
+            <MoreHorizontal className={cn("h-6 w-6", (isMoreActive || moreOpen) ? "text-vantage-action" : "text-vantage-stone")} />
             <span className={cn("font-medium", (isMoreActive || moreOpen) && "font-semibold")}>More</span>
           </button>
         </div>

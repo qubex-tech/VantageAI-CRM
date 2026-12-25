@@ -25,8 +25,8 @@ export default async function DashboardPage({
           userName={user.name || 'User'}
           rangeLabel="Practice analytics unavailable"
         />
-        <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-lg shadow-gray-200/50">
-          <p className="text-sm text-gray-600">
+        <div className="rounded-[14px] border border-vantage-border bg-white p-4 shadow-card">
+          <p className="text-sm text-vantage-stone">
             As a Vantage Admin, you can manage practices from the Settings page.
           </p>
         </div>

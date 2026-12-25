@@ -12,8 +12,8 @@ export default async function ListsPage() {
     return (
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 pb-24 md:pb-6">
         <PageIntro description="Patient lists" />
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <p className="text-sm text-gray-600">No lists available.</p>
+        <div className="rounded-[12px] border border-vantage-border bg-vantage-surface p-4">
+          <p className="text-sm text-vantage-stone">No lists available.</p>
         </div>
       </div>
     )

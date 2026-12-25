@@ -117,15 +117,15 @@ export default async function CallDetailPage({
     <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8 md:pt-8 max-w-4xl">
       <MarkCallReviewed callId={callId} />
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-1">Call Details</h1>
-        <p className="text-sm text-gray-500">
+        <h1 className="text-2xl font-semibold text-vantage-ink mb-1">Call Details</h1>
+        <p className="text-sm text-vantage-stone">
           Call ID: {call.call_id}
         </p>
       </div>
 
       <div className="space-y-4">
         {/* Call Overview */}
-        <Card className="border border-gray-200">
+        <Card className="border border-vantage-border">
           <CardHeader>
             <CardTitle className="text-lg">Overview</CardTitle>
           </CardHeader>
@@ -189,7 +189,7 @@ export default async function CallDetailPage({
 
         {/* Transcript */}
         {call.transcript && (
-          <Card className="border border-gray-200">
+          <Card className="border border-vantage-border">
             <CardHeader>
               <CardTitle className="text-lg">Transcript</CardTitle>
             </CardHeader>
@@ -205,7 +205,7 @@ export default async function CallDetailPage({
 
         {/* Call Analysis */}
         {call.call_analysis && (
-          <Card className="border border-gray-200">
+          <Card className="border border-vantage-border">
             <CardHeader>
               <CardTitle className="text-lg">Call Analysis</CardTitle>
             </CardHeader>
@@ -268,7 +268,7 @@ export default async function CallDetailPage({
 
         {/* Recording URLs */}
         {(call.recording_url || call.public_log_url) && (
-          <Card className="border border-gray-200">
+          <Card className="border border-vantage-border">
             <CardHeader>
               <CardTitle className="text-lg">Recordings & Logs</CardTitle>
             </CardHeader>

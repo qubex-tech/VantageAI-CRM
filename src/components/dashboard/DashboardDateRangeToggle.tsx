@@ -20,17 +20,17 @@ export function DashboardDateRangeToggle({
   onRangeChange,
 }: DashboardDateRangeToggleProps) {
   return (
-    <div className="inline-flex flex-wrap items-center rounded-lg border border-gray-200 bg-gray-50 p-1 shadow-sm shrink-0">
+    <div className="inline-flex flex-wrap items-center rounded-full border border-vantage-border bg-vantage-surface p-1 shadow-sm shrink-0">
       {OPTIONS.map((option) => (
         <button
           key={option.value}
           type="button"
           onClick={() => onRangeChange(option.value)}
           className={cn(
-            'rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+            'rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
             range === option.value
-              ? 'bg-white text-gray-900 shadow-sm'
-              : 'text-gray-500 hover:text-gray-700'
+              ? 'bg-vantage-forest text-white shadow-sm'
+              : 'text-vantage-stone hover:text-vantage-ink'
           )}
         >
           {option.label}

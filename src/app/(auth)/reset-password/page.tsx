@@ -142,7 +142,7 @@ function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
         <Card className="w-full max-w-md border border-gray-200 shadow-lg">
           <CardHeader className="text-center pb-4">
             <CardTitle className="text-xl font-semibold text-gray-900">Password Reset Successful!</CardTitle>
@@ -161,7 +161,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
+    <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
       <Card className="w-full max-w-md border border-gray-200 shadow-lg">
         <CardHeader className="text-center pb-4">
           <CardTitle className="text-xl font-semibold text-gray-900">Reset Password</CardTitle>
@@ -238,7 +238,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
         <Card className="w-full max-w-md border border-gray-200 shadow-lg">
           <CardContent className="p-6">
             <div className="text-center text-gray-500">Loading...</div>

@@ -292,7 +292,7 @@ export function HealixDrawer({ open, onOpenChange, context }: HealixDrawerProps)
       <SheetContent side="right" className="w-full sm:w-[600px] flex flex-col p-0">
         <SheetHeader className="px-6 pt-6 pb-4 border-b">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-gray-900" />
+            <Sparkles className="h-5 w-5 text-vantage-action" />
             <SheetTitle>Healix Assistant</SheetTitle>
           </div>
           <SheetDescription className="text-left">
@@ -339,10 +339,10 @@ export function HealixDrawer({ open, onOpenChange, context }: HealixDrawerProps)
                 className={cn(
                   'max-w-[80%] rounded-lg px-4 py-2',
                   message.role === 'user'
-                    ? 'bg-gray-900 text-white'
+                    ? 'bg-vantage-forest text-white'
                     : message.role === 'tool'
                     ? 'bg-blue-50 text-blue-900 border border-blue-200'
-                    : 'bg-gray-100 text-gray-900'
+                    : 'bg-vantage-surface text-vantage-ink'
                 )}
               >
                 {message.role === 'assistant' ? (

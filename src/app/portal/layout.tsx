@@ -15,7 +15,7 @@ export default function PortalLayout({
   children: ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-vantage-cream">
       <PortalSidebar />
       {/* Main content area with sidebar spacing */}
       <div className="md:ml-64 pt-14 md:pt-0">

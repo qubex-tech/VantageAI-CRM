@@ -28,6 +28,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LogoutButton } from './LogoutButton'
 import { useSidebar } from './SidebarProvider'
 import { useAppUser } from './AppUserProvider'
+import Image from 'next/image'
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -155,13 +156,13 @@ export function Sidebar() {
       {/* Mobile menu button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed top-4 left-4 z-50 md:hidden p-2 rounded-md bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors"
+        className="fixed top-4 left-4 z-50 md:hidden p-2 rounded-md bg-white border border-vantage-border shadow-sm hover:bg-vantage-surface transition-colors"
         aria-label="Toggle menu"
       >
         {isOpen ? (
-          <X className="h-5 w-5 text-gray-900" />
+          <X className="h-5 w-5 text-vantage-ink" />
         ) : (
-          <Menu className="h-5 w-5 text-gray-900" />
+          <Menu className="h-5 w-5 text-vantage-ink" />
         )}
       </button>
 
@@ -177,7 +178,7 @@ export function Sidebar() {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed left-0 top-0 bg-white border-r border-gray-200 transition-all duration-300 ease-in-out",
+          "fixed left-0 top-0 bg-white border-r border-vantage-border transition-all duration-300 ease-in-out",
           // On mobile: slide in/out, sit above overlay (z-45 equivalent via z-[45])
           // Stop at BottomNav height so logout is always visible
           "h-[calc(100dvh-4rem)] md:h-full",
@@ -191,7 +192,7 @@ export function Sidebar() {
         <div className="flex flex-col h-full">
           {/* Logo/Header */}
           <div className={cn(
-            "flex items-center justify-between gap-3 border-b border-gray-200",
+            "flex items-center justify-between gap-3 border-b border-vantage-border",
             // On mobile: indent enough to clear the fixed hamburger/X button (left-4 + p-2 + icon = ~52px)
             "pl-14 pr-4 md:px-4",
             !effectiveCollapsed && practiceName ? "h-auto min-h-14 py-3" : "h-14"
@@ -199,14 +200,20 @@ export function Sidebar() {
             {!effectiveCollapsed && (
               <Link
                 href="/dashboard"
-                className="flex flex-col gap-0.5 min-w-0 flex-1 py-1 -mx-1 rounded-md hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-200 focus:ring-inset"
+                className="flex flex-col gap-1 min-w-0 flex-1 py-1 -mx-1 rounded-md hover:bg-vantage-surface transition-colors focus:outline-none focus:ring-2 focus:ring-vantage-pale-border focus:ring-inset"
                 onClick={() => setIsOpen(false)}
               >
-                <span className="text-lg font-semibold text-gray-900 tracking-tight">
-                  Vantage AI
-                </span>
+                <Image
+                  src="/logo.png"
+                  alt="Vantage AI"
+                  width={132}
+                  height={24}
+                  className="h-6 w-auto object-contain object-left"
+                  style={{ width: 'auto', height: '1.5rem' }}
+                  priority
+                />
                 {practiceName && (
-                  <span className="text-xs font-medium text-gray-500 truncate max-w-[180px]">
+                  <span className="text-xs font-medium text-vantage-stone truncate max-w-[180px]">
                     {practiceName}
                   </span>
                 )}
@@ -214,7 +221,7 @@ export function Sidebar() {
             )}
             {effectiveCollapsed && (
               <div className="w-full flex justify-center flex-1">
-                <div className="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-vantage-forest flex items-center justify-center flex-shrink-0">
                   <span className="text-white text-xs font-semibold">V</span>
                 </div>
               </div>
@@ -222,7 +229,7 @@ export function Sidebar() {
             {/* Collapse button (desktop only) */}
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="hidden md:flex items-center justify-center w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-600 hover:text-gray-900 transition-colors flex-shrink-0"
+              className="hidden md:flex items-center justify-center h-8 w-8 rounded-md border border-vantage-border hover:bg-vantage-surface text-vantage-stone hover:text-vantage-ink transition-colors flex-shrink-0"
               aria-label={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               disabled={isPreVisitFocus}
             >
@@ -247,15 +254,15 @@ export function Sidebar() {
                   href={item.href}
                   onClick={() => setIsOpen(false)}
                   className={cn(
-                    "relative flex items-center gap-3 px-3 py-2.5 md:py-2 rounded-md text-sm font-medium transition-colors",
-                    "hover:bg-gray-100",
+                    "relative flex items-center gap-3 px-3 py-2.5 md:py-2 rounded-[10px] text-sm font-medium transition-colors",
+                    "hover:bg-vantage-surface",
                     isActive
-                      ? "bg-gray-100 text-gray-900"
-                      : "text-gray-700 hover:text-gray-900",
+                      ? "bg-vantage-pale text-vantage-forest font-semibold"
+                      : "text-vantage-stone hover:text-vantage-ink",
                     effectiveCollapsed && "justify-center"
                   )}
                 >
-                  <Icon className={cn("h-5 w-5 flex-shrink-0", isActive && "text-gray-900")} />
+                  <Icon className={cn("h-5 w-5 flex-shrink-0", isActive ? "text-vantage-action" : "text-vantage-muted")} />
                   {!effectiveCollapsed && <span>{item.label}</span>}
                   {effectiveCollapsed && (
                     <span className="sr-only">{item.label}</span>
@@ -263,7 +270,7 @@ export function Sidebar() {
                   {item.href === '/communications' && inboxUnread > 0 && (
                     <span
                       className={cn(
-                        "ml-auto inline-flex min-w-[20px] items-center justify-center rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-semibold text-white",
+                        "ml-auto inline-flex min-w-[20px] items-center justify-center rounded-full bg-vantage-forest px-2 py-0.5 text-[11px] font-semibold text-white",
                         effectiveCollapsed &&
                           "absolute -top-1 -right-1 ml-0 min-w-0 px-1.5 py-1 text-[10px] shadow"
                       )}
@@ -277,7 +284,7 @@ export function Sidebar() {
           </nav>
 
           {/* Logout button — always visible above BottomNav */}
-          <div className="px-4 py-4 border-t border-gray-200">
+          <div className="px-4 py-4 border-t border-vantage-border">
             <div className={cn(
               "flex items-center",
               effectiveCollapsed && "justify-center"

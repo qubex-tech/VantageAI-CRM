@@ -560,10 +560,10 @@ export function HealixPanel({
       "max-h-screen overflow-hidden"
     )}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-vantage-border bg-white">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-gray-900" />
-          <h2 className="text-lg font-semibold text-gray-900">Healix Assistant</h2>
+          <Sparkles className="h-5 w-5 text-vantage-action" />
+          <h2 className="text-lg font-semibold text-vantage-ink">Healix Assistant</h2>
         </div>
         <Button
           variant="ghost"
@@ -577,23 +577,23 @@ export function HealixPanel({
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {/* Description */}
-        <div className="px-4 py-2 border-b border-gray-200 bg-gray-50">
-          <p className="text-xs text-gray-600">
+        <div className="px-4 py-2 border-b border-vantage-border bg-vantage-surface">
+          <p className="text-xs text-vantage-stone">
             Ask me anything about operations, or I can help with tasks and notes.
           </p>
         </div>
 
         {/* Context Chips */}
         {contextChips.length > 0 && (
-          <div className="px-4 py-2 border-b border-gray-200 bg-gray-50">
+          <div className="px-4 py-2 border-b border-vantage-border bg-vantage-surface">
             <div className="flex flex-wrap gap-2">
               {contextChips.map((chip, idx) => (
                 <div
                   key={idx}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-white border border-gray-200 rounded-md"
+                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-white border border-vantage-border rounded-full"
                 >
-                  <span className="text-gray-500">{chip.label}:</span>
-                  <span className="text-gray-900">{chip.value}</span>
+                  <span className="text-vantage-stone">{chip.label}:</span>
+                  <span className="text-vantage-ink">{chip.value}</span>
                 </div>
               ))}
             </div>
@@ -655,10 +655,10 @@ export function HealixPanel({
               className={cn(
                 'max-w-[85%] rounded-lg px-3 py-2',
                 message.role === 'user'
-                  ? 'bg-gray-900 text-white'
+                  ? 'bg-vantage-forest text-white'
                   : message.role === 'tool'
                   ? 'bg-blue-50 text-blue-900 border border-blue-200'
-                  : 'bg-gray-100 text-gray-900'
+                  : 'bg-vantage-surface text-vantage-ink'
               )}
             >
               {message.role === 'assistant' ? (

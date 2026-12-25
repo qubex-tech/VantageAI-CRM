@@ -576,7 +576,7 @@ export function AppointmentsCalendarView({
       <div className="lg:hidden flex items-center justify-between mb-2">
         <button
           onClick={() => setShowMobileMiniCal(!showMobileMiniCal)}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="flex items-center gap-2 px-3 py-2 rounded-[10px] border border-vantage-border bg-white text-sm font-medium text-vantage-stone hover:bg-vantage-surface"
         >
           <CalendarIcon className="h-4 w-4 text-gray-500" />
           {format(focusDate, 'MMM d, yyyy')}
@@ -663,7 +663,7 @@ export function AppointmentsCalendarView({
                         !inMonth && 'text-gray-300',
                         inMonth && 'text-gray-800',
                         today && !sel && 'ring-2 ring-blue-500 ring-inset',
-                        sel && 'bg-gray-900 text-white',
+                        sel && 'bg-vantage-forest text-white',
                         viewFocus && 'bg-gray-200 text-gray-900',
                         !sel && !viewFocus && inMonth && 'hover:bg-gray-100',
                       ]
@@ -733,7 +733,7 @@ export function AppointmentsCalendarView({
                       !inMonth && 'text-gray-300',
                       inMonth && 'text-gray-800',
                       today && !sel && 'ring-2 ring-blue-500 ring-inset',
-                      sel && 'bg-gray-900 text-white',
+                      sel && 'bg-vantage-forest text-white',
                       viewFocus && 'bg-gray-200 text-gray-900',
                       !sel && !viewFocus && inMonth && 'hover:bg-gray-100',
                     ]
@@ -755,7 +755,7 @@ export function AppointmentsCalendarView({
                   [
                     ['Scheduled', 'bg-sky-400'],
                     ['Confirmed', 'bg-emerald-500'],
-                    ['Completed', 'bg-gray-400'],
+                    ['Completed', 'bg-[#78716C]'],
                     ['Cancelled', 'bg-rose-400'],
                     ['Blocked', 'bg-amber-500'],
                     ['Meeting', 'bg-violet-500'],
@@ -773,9 +773,9 @@ export function AppointmentsCalendarView({
       </aside>
 
       {/* Main week grid */}
-      <div className="flex-1 min-w-0 border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden">
+      <div className="flex-1 min-w-0 border border-vantage-border rounded-[14px] bg-white shadow-card overflow-hidden">
         {/* Toolbar - Desktop only, mobile has separate controls */}
-        <div className="hidden lg:flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-b border-gray-200 bg-gray-50/80">
+        <div className="hidden lg:flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-b border-vantage-border bg-vantage-surface">
           <div className="text-base font-semibold text-gray-900">
             {layout === 'day' ? (
               <span>{format(focusDate, 'EEEE, MMMM d, yyyy')}</span>
@@ -813,7 +813,7 @@ export function AppointmentsCalendarView({
         </div>
         
         {/* Mobile date range indicator */}
-        <div className="lg:hidden px-4 py-2 border-b border-gray-200 bg-gray-50/80">
+        <div className="lg:hidden px-4 py-2 border-b border-vantage-border bg-vantage-surface">
           <div className="text-sm font-medium text-gray-700 text-center">
             {layout === 'day' ? (
               <span>{format(focusDate, 'EEEE, MMM d')}</span>
@@ -853,7 +853,7 @@ export function AppointmentsCalendarView({
                       className={[
                         'mt-0.5 mx-auto flex h-9 w-9 items-center justify-center text-sm font-semibold',
                         today
-                          ? 'rounded-full bg-gray-900 text-white'
+                          ? 'rounded-full bg-vantage-forest text-white'
                           : 'text-gray-900',
                       ].join(' ')}
                     >
