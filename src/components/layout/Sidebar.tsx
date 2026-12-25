@@ -209,6 +209,7 @@ export function Sidebar() {
                   width={132}
                   height={24}
                   className="h-6 w-auto object-contain object-left"
+                  style={{ width: 'auto', height: '1.5rem' }}
                   priority
                 />
                 {practiceName && (

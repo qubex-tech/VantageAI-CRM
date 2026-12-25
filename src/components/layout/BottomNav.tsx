@@ -97,10 +97,10 @@ export function BottomNav() {
                   "flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 min-w-[56px] text-[11px] transition-colors rounded-lg active:bg-vantage-pale",
                   isActive
                     ? "text-vantage-forest"
-                    : "text-vantage-muted"
+                    : "text-vantage-stone"
                 )}
               >
-                <Icon className={cn("h-6 w-6", isActive ? "text-vantage-action" : "text-vantage-muted")} />
+                <Icon className={cn("h-6 w-6", isActive ? "text-vantage-action" : "text-vantage-stone")} />
                 <span className={cn("font-medium", isActive && "font-semibold")}>{item.label}</span>
               </Link>
             )
@@ -112,10 +112,10 @@ export function BottomNav() {
               "flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 min-w-[56px] text-[11px] transition-colors rounded-lg active:bg-vantage-pale",
               isMoreActive || moreOpen
                 ? "text-vantage-forest"
-                : "text-vantage-muted"
+                : "text-vantage-stone"
             )}
           >
-            <MoreHorizontal className={cn("h-6 w-6", (isMoreActive || moreOpen) ? "text-vantage-action" : "text-vantage-muted")} />
+            <MoreHorizontal className={cn("h-6 w-6", (isMoreActive || moreOpen) ? "text-vantage-action" : "text-vantage-stone")} />
             <span className={cn("font-medium", (isMoreActive || moreOpen) && "font-semibold")}>More</span>
           </button>
         </div>

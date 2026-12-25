@@ -161,7 +161,7 @@ function LoginForm() {
     <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
       <Card className="w-full max-w-md border border-vantage-border shadow-card">
         <CardHeader className="text-center pb-4">
-          <Image src="/logo.png" alt="Vantage AI" width={154} height={28} className="mx-auto mb-3 h-7 w-auto" priority />
+          <Image src="/logo.png" alt="Vantage AI" width={154} height={28} className="mx-auto mb-3 h-7 w-auto" style={{ width: 'auto', height: '1.75rem' }} priority />
           <CardTitle className="text-xl font-semibold text-vantage-ink">Vantage AI</CardTitle>
           <CardDescription className="text-sm text-vantage-stone mt-1">
             {authMethod === 'password'
