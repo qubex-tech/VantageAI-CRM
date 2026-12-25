@@ -57,13 +57,142 @@ export interface RetellIntegrationConfig {
   outboundToolName: string | null
 }
 
+/** Response engine attached to a voice agent (prompt/tools live on the LLM). */
+export interface RetellResponseEngine {
+  type: 'retell-llm' | 'custom-llm' | 'conversation-flow' | string
+  llm_id?: string
+  conversation_flow_id?: string
+  version?: number
+  [key: string]: unknown
+}
+
+/** Practical subset of Retell voice agent fields. */
+export interface RetellAgent {
+  agent_id: string
+  agent_name?: string | null
+  voice_id?: string
+  language?: string
+  webhook_url?: string | null
+  response_engine?: RetellResponseEngine
+  version?: number
+  is_published?: boolean
+  last_modification_timestamp?: number
+  channel?: string
+  [key: string]: unknown
+}
+
+/** List-agents row (summary; full detail via get-agent). */
+export interface RetellAgentListItem {
+  agent_id: string
+  agent_name?: string | null
+  channel?: string
+  is_suspended?: boolean
+  user_modified_timestamp?: number
+  is_transfer_agent?: boolean
+  tags?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+/** Practical subset of Retell LLM (response engine) fields. */
+export interface RetellLlm {
+  llm_id: string
+  version?: number
+  is_published?: boolean
+  general_prompt?: string | null
+  begin_message?: string | null
+  voice_prompt?: string | null
+  general_tools?: unknown[] | null
+  model_config?: Record<string, unknown> | null
+  knowledge_base_ids?: string[] | null
+  default_dynamic_variables?: Record<string, string> | null
+  mcps?: unknown[] | null
+  last_modification_timestamp?: number
+  [key: string]: unknown
+}
+
+export interface RetellCreateAgentBody {
+  response_engine: RetellResponseEngine
+  voice_id: string
+  agent_name?: string
+  language?: string
+  webhook_url?: string
+  [key: string]: unknown
+}
+
+export interface RetellUpdateAgentBody {
+  agent_name?: string | null
+  voice_id?: string
+  language?: string
+  webhook_url?: string | null
+  response_engine?: RetellResponseEngine
+  [key: string]: unknown
+}
+
+export interface RetellCreateLlmBody {
+  general_prompt?: string | null
+  begin_message?: string | null
+  voice_prompt?: string | null
+  general_tools?: unknown[] | null
+  model_config?: Record<string, unknown> | null
+  knowledge_base_ids?: string[] | null
+  default_dynamic_variables?: Record<string, string> | null
+  mcps?: unknown[] | null
+  [key: string]: unknown
+}
+
+export type RetellUpdateLlmBody = RetellCreateLlmBody
+
 export class RetellApiClient {
   private apiKey: string
   private baseUrl: string
+  /** Root host for agent/LLM CRUD (paths are not under /v2). */
+  private readonly rootUrl = 'https://api.retellai.com'
 
   constructor(apiKey: string, baseUrl: string = 'https://api.retellai.com/v2') {
     this.apiKey = apiKey
     this.baseUrl = baseUrl
+  }
+
+  private authHeaders(): HeadersInit {
+    return {
+      Authorization: `Bearer ${this.apiKey}`,
+      'Content-Type': 'application/json',
+    }
+  }
+
+  private async parseRetellError(response: Response, fallbackPrefix = 'RetellAI API error'): Promise<never> {
+    const errorText = await response.text().catch(() => '')
+    console.error(`${fallbackPrefix} response:`, errorText)
+    let errorMessage = `${fallbackPrefix}: ${response.status} ${response.statusText}`
+    try {
+      const errorJson = JSON.parse(errorText)
+      if (errorJson.message) {
+        errorMessage =
+          typeof errorJson.message === 'string' ? errorJson.message : JSON.stringify(errorJson.message)
+      } else if (errorJson.error) {
+        errorMessage =
+          typeof errorJson.error === 'string' ? errorJson.error : JSON.stringify(errorJson.error)
+      } else if (errorJson.error_message) {
+        errorMessage =
+          typeof errorJson.error_message === 'string'
+            ? errorJson.error_message
+            : JSON.stringify(errorJson.error_message)
+      }
+    } catch {
+      errorMessage = errorText || errorMessage
+    }
+    throw new Error(errorMessage)
+  }
+
+  private buildQuery(params?: Record<string, string | number | undefined | null>): string {
+    if (!params) return ''
+    const search = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (value === undefined || value === null || value === '') continue
+      search.set(key, String(value))
+    }
+    const qs = search.toString()
+    return qs ? `?${qs}` : ''
   }
 
   private buildListCallsRequestBodies(params?: {
@@ -335,6 +464,218 @@ export class RetellApiClient {
       responseKeys: json && typeof json === 'object' ? Object.keys(json as Record<string, unknown>) : [],
     })
     return json
+  }
+
+  /**
+   * List voice agents (paginated).
+   * Docs: https://docs.retellai.com/api-references/list-agents
+   */
+  async listAgents(params?: {
+    limit?: number
+    paginationKey?: string
+    sortOrder?: 'ascending' | 'descending'
+    filterCriteria?: Record<string, unknown>
+  }): Promise<{
+    agents: RetellAgentListItem[]
+    hasMore?: boolean
+    paginationKey?: string
+  }> {
+    const query = this.buildQuery({
+      limit: params?.limit,
+      pagination_key: params?.paginationKey,
+      sort_order: params?.sortOrder,
+    })
+    const response = await fetch(`${this.rootUrl}/v2/list-agents${query}`, {
+      method: 'POST',
+      headers: this.authHeaders(),
+      body: JSON.stringify({
+        filter_criteria: params?.filterCriteria ?? {},
+      }),
+    })
+
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI list agents API error')
+    }
+
+    const data = await response.json()
+    if (Array.isArray(data)) {
+      return { agents: data as RetellAgentListItem[] }
+    }
+    if (!data || typeof data !== 'object') {
+      throw new Error('Invalid response format from RetellAI list agents API')
+    }
+    const payload = data as Record<string, unknown>
+    const items = (payload.items ?? payload.agents) as RetellAgentListItem[] | undefined
+    if (!items || !Array.isArray(items)) {
+      throw new Error('Invalid response format from RetellAI list agents API')
+    }
+    return {
+      agents: items,
+      hasMore: typeof payload.has_more === 'boolean' ? payload.has_more : undefined,
+      paginationKey:
+        typeof payload.pagination_key === 'string' ? payload.pagination_key : undefined,
+    }
+  }
+
+  /**
+   * Get a voice agent by id.
+   * Docs: https://docs.retellai.com/api-references/get-agent
+   */
+  async getAgent(agentId: string, version?: number): Promise<RetellAgent> {
+    const query = this.buildQuery({ version })
+    const response = await fetch(`${this.rootUrl}/get-agent/${encodeURIComponent(agentId)}${query}`, {
+      method: 'GET',
+      headers: this.authHeaders(),
+    })
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI get agent API error')
+    }
+    return (await response.json()) as RetellAgent
+  }
+
+  /**
+   * Create a voice agent (requires response_engine + voice_id).
+   * Docs: https://docs.retellai.com/api-references/create-agent
+   */
+  async createAgent(body: RetellCreateAgentBody): Promise<RetellAgent> {
+    const response = await fetch(`${this.rootUrl}/create-agent`, {
+      method: 'POST',
+      headers: this.authHeaders(),
+      body: JSON.stringify(body),
+    })
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI create agent API error')
+    }
+    return (await response.json()) as RetellAgent
+  }
+
+  /**
+   * Update a voice agent (voice/call settings; prompts live on the LLM).
+   * Docs: https://docs.retellai.com/api-references/update-agent
+   */
+  async updateAgent(
+    agentId: string,
+    body: RetellUpdateAgentBody,
+    version?: number
+  ): Promise<RetellAgent> {
+    const query = this.buildQuery({ version })
+    const response = await fetch(
+      `${this.rootUrl}/update-agent/${encodeURIComponent(agentId)}${query}`,
+      {
+        method: 'PATCH',
+        headers: this.authHeaders(),
+        body: JSON.stringify(body),
+      }
+    )
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI update agent API error')
+    }
+    return (await response.json()) as RetellAgent
+  }
+
+  /**
+   * List Retell LLM response engines (paginated).
+   * Docs: https://docs.retellai.com/api-references/list-retell-llms
+   */
+  async listRetellLlms(params?: {
+    limit?: number
+    paginationKey?: string
+    sortOrder?: 'ascending' | 'descending'
+  }): Promise<{
+    llms: RetellLlm[]
+    hasMore?: boolean
+    paginationKey?: string
+  }> {
+    const query = this.buildQuery({
+      limit: params?.limit,
+      pagination_key: params?.paginationKey,
+      sort_order: params?.sortOrder,
+    })
+    const response = await fetch(`${this.rootUrl}/v2/list-retell-llms${query}`, {
+      method: 'GET',
+      headers: this.authHeaders(),
+    })
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI list retell-llms API error')
+    }
+
+    const data = await response.json()
+    if (Array.isArray(data)) {
+      return { llms: data as RetellLlm[] }
+    }
+    if (!data || typeof data !== 'object') {
+      throw new Error('Invalid response format from RetellAI list retell-llms API')
+    }
+    const payload = data as Record<string, unknown>
+    const items = (payload.items ?? payload.llms) as RetellLlm[] | undefined
+    if (!items || !Array.isArray(items)) {
+      throw new Error('Invalid response format from RetellAI list retell-llms API')
+    }
+    return {
+      llms: items,
+      hasMore: typeof payload.has_more === 'boolean' ? payload.has_more : undefined,
+      paginationKey:
+        typeof payload.pagination_key === 'string' ? payload.pagination_key : undefined,
+    }
+  }
+
+  /**
+   * Get a Retell LLM response engine.
+   * Docs: https://docs.retellai.com/api-references/get-retell-llm
+   */
+  async getRetellLlm(llmId: string, version?: number): Promise<RetellLlm> {
+    const query = this.buildQuery({ version })
+    const response = await fetch(
+      `${this.rootUrl}/get-retell-llm/${encodeURIComponent(llmId)}${query}`,
+      {
+        method: 'GET',
+        headers: this.authHeaders(),
+      }
+    )
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI get retell-llm API error')
+    }
+    return (await response.json()) as RetellLlm
+  }
+
+  /**
+   * Create a Retell LLM (prompt + tools). Create this before create-agent.
+   * Docs: https://docs.retellai.com/api-references/create-retell-llm
+   */
+  async createRetellLlm(body: RetellCreateLlmBody = {}): Promise<RetellLlm> {
+    const response = await fetch(`${this.rootUrl}/create-retell-llm`, {
+      method: 'POST',
+      headers: this.authHeaders(),
+      body: JSON.stringify(body),
+    })
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI create retell-llm API error')
+    }
+    return (await response.json()) as RetellLlm
+  }
+
+  /**
+   * Update a Retell LLM (general_prompt, begin_message, tools, etc.).
+   * Docs: https://docs.retellai.com/api-references/update-retell-llm
+   */
+  async updateRetellLlm(
+    llmId: string,
+    body: RetellUpdateLlmBody,
+    version?: number
+  ): Promise<RetellLlm> {
+    const query = this.buildQuery({ version })
+    const response = await fetch(
+      `${this.rootUrl}/update-retell-llm/${encodeURIComponent(llmId)}${query}`,
+      {
+        method: 'PATCH',
+        headers: this.authHeaders(),
+        body: JSON.stringify(body),
+      }
+    )
+    if (!response.ok) {
+      await this.parseRetellError(response, 'RetellAI update retell-llm API error')
+    }
+    return (await response.json()) as RetellLlm
   }
 }
 
