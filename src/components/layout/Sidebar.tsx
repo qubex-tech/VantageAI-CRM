@@ -229,7 +229,7 @@ export function Sidebar() {
             {/* Collapse button (desktop only) */}
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="hidden md:flex items-center justify-center w-6 h-6 rounded-md border border-vantage-border hover:bg-vantage-surface text-vantage-stone hover:text-vantage-ink transition-colors flex-shrink-0"
+              className="hidden md:flex items-center justify-center h-8 w-8 rounded-md border border-vantage-border hover:bg-vantage-surface text-vantage-stone hover:text-vantage-ink transition-colors flex-shrink-0"
               aria-label={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               disabled={isPreVisitFocus}
             >

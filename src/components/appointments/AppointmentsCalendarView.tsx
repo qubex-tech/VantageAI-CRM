@@ -755,7 +755,7 @@ export function AppointmentsCalendarView({
                   [
                     ['Scheduled', 'bg-sky-400'],
                     ['Confirmed', 'bg-emerald-500'],
-                    ['Completed', 'bg-gray-400'],
+                    ['Completed', 'bg-[#78716C]'],
                     ['Cancelled', 'bg-rose-400'],
                     ['Blocked', 'bg-amber-500'],
                     ['Meeting', 'bg-violet-500'],

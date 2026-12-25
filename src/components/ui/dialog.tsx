@@ -100,7 +100,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-vantage-muted", className)}
+    className={cn("text-sm text-vantage-stone", className)}
     {...props}
   />
 ))
