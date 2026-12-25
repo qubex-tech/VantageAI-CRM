@@ -1,10 +1,8 @@
 import OpenAI, { toFile } from 'openai'
 import type { AriaSoapNote } from '@/lib/aria/types'
 import { emptySoapNote } from '@/lib/aria/types'
-
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-}
+import { completeChat, getOpenAIClient, resolveModel } from '@/lib/ai/model-router'
+import { assertLlmPhiAllowed } from '@/lib/ai/phi-compliance'
 
 export interface AriaContextSnippet {
   label: string
@@ -106,15 +104,14 @@ export async function generateAriaSoapNote(params: {
     throw new Error('OpenAI API key not configured')
   }
 
-  const openai = getOpenAIClient()
-  const model = process.env.OPENAI_MODEL || 'gpt-4o-mini'
+  const model = resolveModel('aria.soap').model
   const started = Date.now()
 
-  const completion = await openai.chat.completions.create({
-    model,
+  const completion = await completeChat({
+    task: 'aria.soap',
     temperature: 0.1,
-    max_tokens: 1800,
-    response_format: { type: 'json_object' },
+    maxTokens: 1800,
+    responseFormat: { type: 'json_object' },
     messages: [
       {
         role: 'system',
@@ -201,9 +198,7 @@ export async function transcribeAriaAudio(params: {
   mimeType: string
   filename?: string
 }): Promise<{ transcript: string; meta: Record<string, unknown> }> {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OpenAI API key not configured')
-  }
+  assertLlmPhiAllowed()
 
   const openai = getOpenAIClient()
   const started = Date.now()

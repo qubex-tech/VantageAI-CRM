@@ -1,4 +1,4 @@
-import OpenAI from 'openai'
+import { completeChat } from './model-router'
 
 export type IntentLabel =
   | 'appointment_scheduling'
@@ -15,10 +15,6 @@ export interface IntentResult {
   label: IntentLabel
   confidence: 'low' | 'medium' | 'high'
   sources: Array<'kb' | 'patient' | 'both' | 'none'>
-}
-
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 }
 
 const SYSTEM_PROMPT = `You are a classification engine for healthcare CRM inbox messages.
@@ -69,9 +65,8 @@ export async function classifyIntent(message: string): Promise<IntentResult> {
     return { label: 'unknown', confidence: 'low', sources: ['none'] }
   }
 
-  const openai = getOpenAIClient()
-  const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  const completion = await completeChat({
+    task: 'inbox.intent',
     temperature: 0,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },

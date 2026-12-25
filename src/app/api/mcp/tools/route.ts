@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateMcpHeaders } from '@/lib/mcp/auth'
 import { applyCors, handleCorsPreflight } from '@/lib/mcp/cors'
 import { logMcpRequest } from '@/lib/mcp/request-log'
-import { invokeTool, TOOL_DEFINITIONS } from '@/lib/mcp/registry'
+import { invokeTool, listToolsForPurpose } from '@/lib/mcp/registry'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,13 +11,8 @@ export async function OPTIONS(request: NextRequest) {
   return handleCorsPreflight(request)
 }
 
-function getTools() {
-  return TOOL_DEFINITIONS.map((t) => ({
-    name: t.name,
-    description: t.description,
-    inputSchema: t.input_schema,
-    input_schema: t.input_schema,
-  }))
+function getTools(purpose: string) {
+  return listToolsForPurpose(purpose)
 }
 
 function jsonRpcError(id: unknown, code: number, message: string) {
@@ -57,7 +52,7 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response
 
   logMcpRequest('/mcp/tools', request, { auth: 'ok', status: 200 })
-  return applyCors(NextResponse.json(getTools()), request)
+  return applyCors(NextResponse.json(getTools(auth.ctx.purpose)), request)
 }
 
 export async function POST(request: NextRequest) {
@@ -72,7 +67,7 @@ export async function POST(request: NextRequest) {
     payload = null
   }
 
-  const tools = getTools()
+  const tools = getTools(auth.ctx.purpose)
   const rpc = (payload ?? {}) as {
     id?: unknown
     method?: unknown

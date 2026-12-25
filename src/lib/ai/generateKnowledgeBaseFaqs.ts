@@ -1,8 +1,4 @@
-import OpenAI from 'openai'
-
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-}
+import { completeChat } from './model-router'
 
 const SYSTEM_PROMPT = `You are converting clinic policy content into FAQs for staff use.
 Rules:
@@ -23,9 +19,8 @@ export async function generateKnowledgeBaseFaqs(input: {
     return []
   }
 
-  const openai = getOpenAIClient()
-  const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  const completion = await completeChat({
+    task: 'kb.faq',
     temperature: 0.2,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },

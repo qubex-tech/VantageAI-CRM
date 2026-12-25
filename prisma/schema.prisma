@@ -56,6 +56,7 @@ model Practice {
   auditLogs                  AuditLog[]
   healixConversations        HealixConversation[]
   healixActionLogs           HealixActionLog[]
+  healixApprovals            HealixApproval[]
   patientNotes               PatientNote[]
   outboxEvents               OutboxEvent[]
   automationRules            AutomationRule[]
@@ -123,6 +124,7 @@ model User {
   auditLogs                        AuditLog[]
   healixConversations              HealixConversation[]
   healixActionLogs                 HealixActionLog[]
+  healixApprovals                  HealixApproval[]
   patientNotes                     PatientNote[]
   marketingTemplatesCreated        MarketingTemplate[]        @relation("MarketingTemplateCreator")
   marketingTemplateVersionsCreated MarketingTemplateVersion[] @relation("MarketingTemplateVersionCreator")
@@ -1241,6 +1243,7 @@ model HealixConversation {
   id         String   @id @default(uuid())
   practiceId String // Multi-tenant: scoped to practice
   userId     String
+  title      String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -1248,6 +1251,7 @@ model HealixConversation {
   user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   messages       HealixMessage[]
   actionLogs     HealixActionLog[]
+  approvals      HealixApproval[]
   preVisitCharts PreVisitChart[]
 
   @@index([practiceId])
@@ -1290,6 +1294,30 @@ model HealixActionLog {
   @@index([conversationId])
   @@index([createdAt])
   @@map("healix_action_logs")
+}
+
+model HealixApproval {
+  id             String    @id @default(uuid())
+  conversationId String
+  practiceId     String
+  userId         String
+  toolName       String
+  toolArgs       Json
+  label          String?
+  why            String?
+  risk           String    @default("medium")
+  status         String    @default("pending") // pending | approved | cancelled
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  conversation HealixConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  practice     Practice           @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, status])
+  @@index([practiceId])
+  @@index([userId])
+  @@map("healix_approvals")
 }
 
 model PreVisitChart {

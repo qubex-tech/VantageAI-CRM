@@ -1,15 +1,11 @@
-import OpenAI from 'openai'
 import type { DraftConfidence } from './generateDraftReply'
+import { completeChat } from './model-router'
 
 export type RewriteMode = 'shorten' | 'empathetic' | 'direct' | 'spanish' | 'english'
 
 export interface RewriteResult {
   draftText: string
   confidence: DraftConfidence
-}
-
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 }
 
 const SYSTEM_PROMPT = `You are rewriting a healthcare CRM draft reply.
@@ -43,9 +39,8 @@ export async function rewriteDraftReply(
               ? 'Translate the draft to English.'
               : 'Rewrite the draft to improve clarity.')
 
-  const openai = getOpenAIClient()
-  const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  const completion = await completeChat({
+    task: 'inbox.rewrite',
     temperature: 0.2,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },

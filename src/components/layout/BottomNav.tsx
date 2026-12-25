@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Calendar, Home, Users, Inbox, MoreHorizontal, CheckSquare } from 'lucide-react'
+import { Calendar, Home, Users, Inbox, MoreHorizontal, CheckSquare, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState, useEffect, useRef } from 'react'
+import { setHealixPanelOpen, useHealixPanelOpen } from '@/components/healix/HealixButton'
 
 const primaryNavItems = [
   { href: '/dashboard', label: 'Home', icon: Home },
@@ -28,6 +29,7 @@ export function BottomNav() {
   const pathname = usePathname()
   const [moreOpen, setMoreOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const healixOpen = useHealixPanelOpen()
 
   useEffect(() => {
     setMoreOpen(false)
@@ -106,6 +108,18 @@ export function BottomNav() {
             )
           })}
           
+          <button
+            onClick={() => setHealixPanelOpen(!healixOpen)}
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 min-w-[56px] text-[11px] transition-colors rounded-lg active:bg-vantage-pale",
+              healixOpen ? "text-vantage-forest" : "text-vantage-stone"
+            )}
+            aria-label="Open Healix"
+          >
+            <Sparkles className={cn("h-6 w-6", healixOpen ? "text-vantage-action" : "text-vantage-stone")} />
+            <span className={cn("font-medium", healixOpen && "font-semibold")}>Healix</span>
+          </button>
+
           <button
             onClick={() => setMoreOpen(!moreOpen)}
             className={cn(

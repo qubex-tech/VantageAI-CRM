@@ -1,5 +1,5 @@
-import OpenAI from 'openai'
 import { classifyIntent } from './classifyIntent'
+import { completeChat } from './model-router'
 
 export type SummaryConfidence = 'low' | 'medium' | 'high'
 
@@ -129,10 +129,6 @@ function determineConfidence(messages: SummaryMessage[], latestAsk: string, acti
   return 'low'
 }
 
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-}
-
 const SUMMARY_SYSTEM_PROMPT = `You are a healthcare CRM summarization engine.
 Produce a concise summary with three sections:
 1) what_happened: 1-3 bullet points
@@ -149,9 +145,8 @@ Return JSON only:
 export async function summarizeConversation(messages: SummaryMessage[]): Promise<SummaryResult> {
   const chronological = [...messages].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
   if (process.env.OPENAI_API_KEY) {
-    const openai = getOpenAIClient()
-    const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    const completion = await completeChat({
+      task: 'inbox.summary',
       temperature: 0.2,
       messages: [
         { role: 'system', content: SUMMARY_SYSTEM_PROMPT },

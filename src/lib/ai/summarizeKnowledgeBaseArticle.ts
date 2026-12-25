@@ -1,8 +1,4 @@
-import OpenAI from 'openai'
-
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-}
+import { completeChat } from './model-router'
 
 const SYSTEM_PROMPT = `You summarize clinic knowledge base articles for internal AI usage.
 Rules:
@@ -20,9 +16,8 @@ export async function summarizeKnowledgeBaseArticle(input: {
     return `${input.title}. ${input.body.slice(0, 240)}`
   }
 
-  const openai = getOpenAIClient()
-  const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  const completion = await completeChat({
+    task: 'kb.summary',
     temperature: 0.2,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },

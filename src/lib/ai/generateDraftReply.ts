@@ -1,5 +1,5 @@
-import OpenAI from 'openai'
 import type { KnowledgeBaseMatch } from './knowledgeBase'
+import { completeChat } from './model-router'
 
 export type DraftConfidence = 'low' | 'medium' | 'high'
 
@@ -29,10 +29,6 @@ export interface DraftReplyResult {
   draftText: string
   citations: Array<{ label: string; sourceId: string }>
   confidence: DraftConfidence
-}
-
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 }
 
 const SYSTEM_PROMPT = `You are a healthcare CRM drafting assistant. Generate a concise, non-clinical reply draft for front-desk staff.
@@ -83,9 +79,8 @@ export async function generateDraftReply(context: DraftReplyContext): Promise<Dr
     }
   }
 
-  const openai = getOpenAIClient()
-  const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  const completion = await completeChat({
+    task: 'inbox.draft',
     temperature: 0.2,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },

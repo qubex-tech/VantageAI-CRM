@@ -2,6 +2,8 @@ import * as schemas from './schemas'
 import * as handlers from './handlers'
 import type { RequestContext } from './handlers'
 import { buildToolLogFromInvocation, logMcpToolCall } from './request-log'
+import { DOMAIN_TOOL_DEFINITIONS } from './domain-tools'
+import { isToolAllowedForPurpose } from './purposes'
 
 export const TOOL_DEFINITIONS = [
   {
@@ -179,9 +181,23 @@ export const TOOL_DEFINITIONS = [
   },
 ] as const
 
-const toolMap = new Map<string, (typeof TOOL_DEFINITIONS)[number]>(
-  TOOL_DEFINITIONS.map((t) => [t.name, t])
+export const ALL_TOOL_DEFINITIONS = [...TOOL_DEFINITIONS, ...DOMAIN_TOOL_DEFINITIONS]
+
+const toolMap = new Map<string, (typeof ALL_TOOL_DEFINITIONS)[number]>(
+  ALL_TOOL_DEFINITIONS.map((t) => [t.name, t])
 )
+
+export function listToolsForPurpose(purpose?: string | null) {
+  const tools = purpose
+    ? ALL_TOOL_DEFINITIONS.filter((tool) => isToolAllowedForPurpose(tool.name, purpose))
+    : TOOL_DEFINITIONS
+  return tools.map((t) => ({
+    name: t.name,
+    description: t.description,
+    inputSchema: t.input_schema,
+    input_schema: t.input_schema,
+  }))
+}
 
 export async function invokeTool(
   toolName: string,
@@ -214,6 +230,12 @@ export async function invokeTool(
   const tool = toolMap.get(toolName)
   if (!tool) {
     return finish({}, { code: 'UNKNOWN_TOOL', message: `Unknown tool: ${toolName}` })
+  }
+  if (ctx.purpose && !isToolAllowedForPurpose(toolName, ctx.purpose)) {
+    return finish({}, {
+      code: 'FORBIDDEN',
+      message: `Tool "${toolName}" is not allowed for purpose "${ctx.purpose}"`,
+    })
   }
   const parsed = tool.inputSchema.safeParse(input)
   if (!parsed.success) {

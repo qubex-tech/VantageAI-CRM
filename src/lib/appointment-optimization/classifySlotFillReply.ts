@@ -1,5 +1,5 @@
-import OpenAI from 'openai'
 import type { SlotFillReplyIntent } from '@/lib/appointment-optimization/types'
+import { completeChat } from '@/lib/ai/model-router'
 
 export type SlotFillReplyClassification = {
   intent: SlotFillReplyIntent
@@ -12,10 +12,6 @@ export type SlotFillReplyContext = {
   offeredSlotDescription: string
   /** No PHI — patient's current visit window, if known */
   currentAppointmentDescription?: string
-}
-
-function getOpenAIClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 }
 
 const ACCEPT_PATTERN =
@@ -94,9 +90,8 @@ Do not infer medical advice. Use only the reply text and generic slot context.`
     .join('\n')
 
   try {
-    const openai = getOpenAIClient()
-    const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    const completion = await completeChat({
+      task: 'slotfill.classify',
       temperature: 0,
       messages: [
         { role: 'system', content: system },

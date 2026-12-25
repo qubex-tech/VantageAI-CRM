@@ -1,15 +1,16 @@
-# Healix Assistant v1
+# Healix staff agent
 
-Healix is an embedded AI assistant for the Medical CRM that provides operational support without clinical advice. It's designed as a Comet-style right-side drawer that's always accessible across the application.
+Healix is the staff operations agent for the Medical CRM. It provides operational support without clinical advice. Aria (scribe) and Mira/Retell (phone) stay separate products and share the model router plus Vantage MCP handlers.
 
 ## Features
 
-- **Context-Aware**: Automatically detects current page context (route, patient ID, appointment ID, etc.)
-- **Streaming Responses**: Real-time streaming of AI responses using Server-Sent Events (SSE)
-- **Suggested Actions**: Provides 1-3 low-risk operational actions with one-click execution
-- **Multi-Tenant**: All operations are scoped to the user's clinic/practice
-- **Auditable**: Every prompt, tool call, and action is logged for compliance
-- **Safety-First**: Never provides clinical advice; only operational help
+- **Conversation workspace**: thread list, resume after refresh, titles, streaming prose, and a stop button
+- **Tool-calling loop**: Healix calls session-scoped MCP tools in process. Reads run immediately; writes pause for Approve / Edit / Cancel
+- **Context-aware**: page chips for patient, appointment, inbox thread, and screen
+- **Mobile entry**: BottomNav Healix button plus the header control
+- **Multi-tenant**: practice and user always come from the staff session
+- **Auditable**: tool calls are logged with actor, practice, tool, and redacted args
+- **Safety-first**: never provides clinical advice; only operational help
 
 ## Setup
 
@@ -19,8 +20,16 @@ Add the following to your `.env` file:
 
 ```bash
 OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-4o-mini  # Optional, defaults to gpt-4o-mini
+# Optional. Task defaults: gpt-6-luna for cheap jobs, gpt-6.1-terra for the Healix loop, gpt-6.2-sol on escalation.
+# OPENAI_MODEL=
+# HEALIX_AGENT_MODEL=gpt-6.1-terra
+# Confirm a signed OpenAI BAA and retention mode before sending PHI.
+# OPENAI_BAA_CONFIRMED=true
+# OPENAI_DATA_RETENTION=zero_retention
+# HEALIX_REQUIRE_BAA=true
 ```
+
+`gpt-4o-mini` is remapped to the task tier because that model shuts down on January 14, 2027.
 
 ### Database Migration
 
@@ -53,10 +62,10 @@ npx prisma generate
 
 ### Using Healix
 
-1. Type your question in the chat input
-2. Healix will analyze your question with the current page context
-3. Review suggested actions (if any)
-4. Click "Execute" on any suggested action to run it immediately
+1. Open Healix from the header, BottomNav, or Cmd/Ctrl+K
+2. Resume a previous thread or start a new chat
+3. Healix streams an answer and shows tool traces such as patient lookup or slot search
+4. Approve, edit, or cancel any write before it runs
 
 ### Context Detection
 

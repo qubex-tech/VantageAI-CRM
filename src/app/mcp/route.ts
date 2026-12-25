@@ -1,18 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { validateMcpHeaders } from '@/lib/mcp/auth'
 import { applyCors, handleCorsPreflight } from '@/lib/mcp/cors'
-import { invokeTool, TOOL_DEFINITIONS } from '@/lib/mcp/registry'
+import { invokeTool, listToolsForPurpose } from '@/lib/mcp/registry'
 import { logMcpRequest } from '@/lib/mcp/request-log'
 
 export const dynamic = 'force-dynamic'
 
-function getTools() {
-  return TOOL_DEFINITIONS.map((t) => ({
-    name: t.name,
-    description: t.description,
-    inputSchema: t.input_schema,
-    input_schema: t.input_schema,
-  }))
+function getTools(purpose: string) {
+  return listToolsForPurpose(purpose)
 }
 
 function jsonRpcError(id: unknown, code: number, message: string) {
@@ -58,7 +53,7 @@ export async function POST(request: NextRequest) {
     payload = null
   }
 
-  const tools = getTools()
+  const tools = getTools(auth.ctx.purpose)
 
   // Compatibility fallback: some clients POST with no JSON-RPC method while loading tools.
   if (!payload || typeof payload !== 'object' || !('method' in payload)) {

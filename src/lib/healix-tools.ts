@@ -19,7 +19,7 @@ import { replaceVariables } from './marketing/variables'
 import type { VariableContext } from './marketing/types'
 import { emitEvent } from './outbox'
 import { getCalClient } from './cal'
-import { bookAppointment as bookCalAppointment, getAvailableSlots as getAgentAvailableSlots } from './agentActions'
+import { bookAppointment as bookCalAppointment, getAvailableSlots as getAgentAvailableSlots, cancelAppointment as cancelAgentAppointment } from './agentActions'
 import { getSchedulingSettings } from '@/lib/integrations/clinical-system/server'
 import {
   canBookAppointments,
@@ -165,6 +165,18 @@ export interface CheckInsuranceEligibilityParams {
   agentId?: string
 }
 
+export interface CancelAppointmentParams {
+  clinicId: string
+  appointmentId: string
+}
+
+export interface RescheduleAppointmentParams {
+  clinicId: string
+  appointmentId: string
+  startTime: string
+  timezone?: string
+}
+
 /**
  * Allowed tool names for validation
  */
@@ -185,6 +197,8 @@ export const ALLOWED_TOOLS = [
   'getAppointmentSummary',
   'startInsuranceVerificationCall',
   'checkInsuranceEligibility',
+  'cancelAppointment',
+  'rescheduleAppointment',
 ] as const
 
 export type AllowedToolName = typeof ALLOWED_TOOLS[number]
@@ -1983,6 +1997,85 @@ export async function startInsuranceVerificationCall(
   }
 }
 
+export async function cancelAppointmentTool(
+  params: CancelAppointmentParams,
+  userId: string
+): Promise<HealixToolResult> {
+  try {
+    const { hasAccess } = await validateClinicAccess(userId, params.clinicId)
+    if (!hasAccess) {
+      return { success: false, message: 'Access denied: You do not have permission to cancel appointments in this clinic' }
+    }
+    if (!params.appointmentId) {
+      return { success: false, message: 'appointmentId is required' }
+    }
+    await cancelAgentAppointment(params.clinicId, params.appointmentId)
+    return {
+      success: true,
+      message: 'Appointment cancelled',
+      data: { appointmentId: params.appointmentId, status: 'cancelled' },
+    }
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : 'Failed to cancel appointment',
+    }
+  }
+}
+
+export async function rescheduleAppointmentTool(
+  params: RescheduleAppointmentParams,
+  userId: string
+): Promise<HealixToolResult> {
+  try {
+    const { hasAccess } = await validateClinicAccess(userId, params.clinicId)
+    if (!hasAccess) {
+      return { success: false, message: 'Access denied: You do not have permission to reschedule appointments in this clinic' }
+    }
+    if (!params.appointmentId || !params.startTime) {
+      return { success: false, message: 'appointmentId and startTime are required' }
+    }
+    const existing = await prisma.appointment.findFirst({
+      where: { id: params.appointmentId, practiceId: params.clinicId },
+    })
+    if (!existing) {
+      return { success: false, message: 'Appointment not found' }
+    }
+    const start = new Date(params.startTime)
+    if (Number.isNaN(start.getTime())) {
+      return { success: false, message: 'startTime must be a valid ISO datetime' }
+    }
+    const durationMs = existing.endTime && existing.startTime
+      ? existing.endTime.getTime() - existing.startTime.getTime()
+      : 30 * 60 * 1000
+    const updated = await prisma.appointment.update({
+      where: { id: existing.id },
+      data: {
+        startTime: start,
+        endTime: new Date(start.getTime() + durationMs),
+      },
+    })
+    const { logAppointmentActivity } = await import('@/lib/patient-activity')
+    await logAppointmentActivity({
+      patientId: existing.patientId,
+      appointmentId: existing.id,
+      action: 'updated',
+      title: 'Appointment rescheduled',
+      description: `Appointment moved to ${formatDateTime(updated.startTime, { timeZone: params.timezone })}`,
+    })
+    return {
+      success: true,
+      message: 'Appointment rescheduled',
+      data: { appointmentId: updated.id, startTime: updated.startTime.toISOString(), status: updated.status },
+    }
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : 'Failed to reschedule appointment',
+    }
+  }
+}
+
 /**
  * Execute a tool by name with validation
  */
@@ -2041,6 +2134,10 @@ export async function executeTool(
       return startInsuranceVerificationCall(args as StartInsuranceVerificationCallParams, userId)
     case 'checkInsuranceEligibility':
       return checkInsuranceEligibility(args as CheckInsuranceEligibilityParams, userId)
+    case 'cancelAppointment':
+      return cancelAppointmentTool(args as CancelAppointmentParams, userId)
+    case 'rescheduleAppointment':
+      return rescheduleAppointmentTool(args as RescheduleAppointmentParams, userId)
     default:
       return {
         success: false,

@@ -30,6 +30,7 @@ export function useHealixOpen() {
   useEffect(() => {
     const listener = () => setOpen(healixOpenState)
     listeners.add(listener)
+    listener()
     return () => {
       listeners.delete(listener)
     }
@@ -53,6 +54,7 @@ export function useHealixPanelOpen() {
   useEffect(() => {
     const listener = () => setOpen(healixPanelOpenState)
     panelListeners.add(listener)
+    listener()
     return () => {
       panelListeners.delete(listener)
     }

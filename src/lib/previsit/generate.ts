@@ -1,4 +1,4 @@
-import OpenAI from 'openai'
+import { completeChat, resolveModel } from '@/lib/ai/model-router'
 import type {
   HealixPreChartTemplate,
   PreVisitChartSectionOutput,
@@ -28,12 +28,6 @@ interface QuestionAnswerResult {
     sourceId: string
     source: PreVisitEvidenceItem
   }>
-}
-
-function getOpenAIClient() {
-  return new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-  })
 }
 
 function formatEvidenceForPrompt(evidenceItems: PreVisitEvidenceItem[]) {
@@ -80,14 +74,13 @@ export async function generatePreVisitChart({
   }
 
   const variant = template.variants[chartType]
-  const openai = getOpenAIClient()
 
   const promptEvidence = formatEvidenceForPrompt(evidenceItems)
 
-  const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  const completion = await completeChat({
+    task: 'previsit.generate',
     temperature: 0.1,
-    response_format: { type: 'json_object' },
+    responseFormat: { type: 'json_object' },
     messages: [
       {
         role: 'system',
@@ -150,10 +143,10 @@ export async function generatePreVisitChart({
       throw error
     }
 
-    const repairCompletion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    const repairCompletion = await completeChat({
+      task: 'previsit.generate',
       temperature: 0,
-      response_format: { type: 'json_object' },
+      responseFormat: { type: 'json_object' },
       messages: [
         {
           role: 'system',
@@ -205,7 +198,7 @@ export async function generatePreVisitChart({
     sections: validated.sections,
     references: validated.references,
     generationMeta: {
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      model: resolveModel('previsit.generate').model,
       generatedAt: new Date().toISOString(),
       chartType,
       evidenceItemsSentToModel: Math.min(evidenceItems.length, MAX_EVIDENCE_ITEMS_FOR_MODEL),
@@ -224,11 +217,10 @@ export async function answerPreVisitQuestion({
     throw new Error('OpenAI API key not configured')
   }
 
-  const openai = getOpenAIClient()
-  const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  const completion = await completeChat({
+    task: 'previsit.ask',
     temperature: 0.1,
-    response_format: { type: 'json_object' },
+    responseFormat: { type: 'json_object' },
     messages: [
       {
         role: 'system',

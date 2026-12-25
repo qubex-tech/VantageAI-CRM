@@ -7,6 +7,8 @@
  * When MCP_REQUIRE_PRACTICE_SCOPE=true, requests without a resolvable practice
  * are rejected so no tool can read across practices.
  */
+import { isMcpPurpose, MCP_PURPOSES } from './purposes'
+
 const MCP_API_KEYS = (process.env.MCP_API_KEYS ?? '')
   .split(',')
   .map((k) => k.trim())
@@ -33,7 +35,6 @@ const MCP_PRACTICE_API_KEYS: Record<string, string> = (() => {
 const REQUIRE_PRACTICE_SCOPE = process.env.MCP_REQUIRE_PRACTICE_SCOPE === 'true'
 
 const ALLOW_AGENT_UNMASKED = process.env.ALLOW_AGENT_UNMASKED === 'true'
-const REQUIRED_PURPOSE = 'insurance_verification'
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export type ActorType = 'agent' | 'user' | 'system'
@@ -73,8 +74,19 @@ export function validateMcpHeaders(headers: Headers): { ok: true; ctx: McpAuthRe
   if (!actorType || !['agent', 'user', 'system'].includes(actorType)) {
     return { ok: false, error: { status: 400, body: { error: { code: 'BAD_REQUEST', message: 'X-Actor-Type must be agent, user, or system' } } } }
   }
-  if (purpose !== REQUIRED_PURPOSE) {
-    return { ok: false, error: { status: 400, body: { error: { code: 'BAD_REQUEST', message: `X-Purpose must be "${REQUIRED_PURPOSE}"` } } } }
+  if (!isMcpPurpose(purpose)) {
+    return {
+      ok: false,
+      error: {
+        status: 400,
+        body: {
+          error: {
+            code: 'BAD_REQUEST',
+            message: `X-Purpose must be one of: ${MCP_PURPOSES.join(', ')}`,
+          },
+        },
+      },
+    }
   }
   if (!requestId || !UUID_REGEX.test(requestId)) {
     return { ok: false, error: { status: 400, body: { error: { code: 'BAD_REQUEST', message: 'X-Request-Id must be a valid UUID' } } } }
@@ -98,8 +110,11 @@ export function validateMcpHeaders(headers: Headers): { ok: true; ctx: McpAuthRe
   }
 
   // Insurance verification MCP always returns full member/group/plan values.
+  // Staff ops unmasks for authenticated staff users. Other purposes stay masked
+  // unless an explicit unmask header is allowed.
   const allowUnmasked =
-    purpose === REQUIRED_PURPOSE ||
+    purpose === 'insurance_verification' ||
+    (purpose === 'staff_ops' && actorType === 'user') ||
     (allowUnmaskedHeader && (actorType !== 'agent' || ALLOW_AGENT_UNMASKED))
   return {
     ok: true,
