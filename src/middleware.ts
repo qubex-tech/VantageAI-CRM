@@ -112,6 +112,8 @@ export async function middleware(req: NextRequest) {
       '/forgot-password',
       '/reset-password',
       '/auth/callback',
+      // Brand logo on unauthenticated /login (and Next.js image optimizer source fetches)
+      '/logo.png',
       '/api/mobile',
       // SMART on FHIR OAuth flow — must be public for EHR-initiated launches
       '/api/integrations/ehr/login',
@@ -212,6 +214,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|logo.png).*)'],
 }
 
