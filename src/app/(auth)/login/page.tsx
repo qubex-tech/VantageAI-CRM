@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
 import { resolvePostLoginPath } from '@/lib/safe-callback-path'
+import Image from 'next/image'
 
 type AuthMethod = 'otp' | 'password'
 
@@ -160,7 +161,7 @@ function LoginForm() {
     <div className="flex min-h-screen items-center justify-center p-4 bg-vantage-cream">
       <Card className="w-full max-w-md border border-vantage-border shadow-card">
         <CardHeader className="text-center pb-4">
-          <img src="/logo.png" alt="Vantage AI" className="mx-auto mb-3 h-7 w-auto" />
+          <Image src="/logo.png" alt="Vantage AI" width={154} height={28} className="mx-auto mb-3 h-7 w-auto" priority />
           <CardTitle className="text-xl font-semibold text-vantage-ink">Vantage AI</CardTitle>
           <CardDescription className="text-sm text-vantage-stone mt-1">
             {authMethod === 'password'

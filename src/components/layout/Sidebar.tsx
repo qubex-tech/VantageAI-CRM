@@ -28,6 +28,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LogoutButton } from './LogoutButton'
 import { useSidebar } from './SidebarProvider'
 import { useAppUser } from './AppUserProvider'
+import Image from 'next/image'
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -202,10 +203,13 @@ export function Sidebar() {
                 className="flex flex-col gap-1 min-w-0 flex-1 py-1 -mx-1 rounded-md hover:bg-vantage-surface transition-colors focus:outline-none focus:ring-2 focus:ring-vantage-pale-border focus:ring-inset"
                 onClick={() => setIsOpen(false)}
               >
-                <img
+                <Image
                   src="/logo.png"
                   alt="Vantage AI"
+                  width={132}
+                  height={24}
                   className="h-6 w-auto object-contain object-left"
+                  priority
                 />
                 {practiceName && (
                   <span className="text-xs font-medium text-vantage-stone truncate max-w-[180px]">
