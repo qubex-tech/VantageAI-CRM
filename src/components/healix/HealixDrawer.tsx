@@ -5,7 +5,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
-import { X, Send, Sparkles } from 'lucide-react'
+import { X, Send } from 'lucide-react'
+import { HealixAvatar } from './HealixAvatar'
 import { cn } from '@/lib/utils'
 import { useHealixContext, type HealixContextPayload } from '@/hooks/useHealixContext'
 import { parseHealixResponse, formatMarkdown } from '@/lib/healix-formatter'
@@ -292,7 +293,7 @@ export function HealixDrawer({ open, onOpenChange, context }: HealixDrawerProps)
       <SheetContent side="right" className="w-full sm:w-[600px] flex flex-col p-0">
         <SheetHeader className="px-6 pt-6 pb-4 border-b">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-vantage-action" />
+            <HealixAvatar state="idle" size={24} />
             <SheetTitle>Healix Assistant</SheetTitle>
           </div>
           <SheetDescription className="text-left">
@@ -321,7 +322,7 @@ export function HealixDrawer({ open, onOpenChange, context }: HealixDrawerProps)
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           {messages.length === 0 && !isLoading && (
             <div className="text-center text-gray-500 text-sm py-8">
-              <Sparkles className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+              <HealixAvatar state="idle" size={48} className="mx-auto mb-2" />
               <p>Start a conversation with Healix</p>
               <p className="text-xs mt-1">Press Cmd/Ctrl+K to focus</p>
             </div>

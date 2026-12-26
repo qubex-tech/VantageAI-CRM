@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Calendar, Home, Users, Inbox, MoreHorizontal, CheckSquare, Sparkles } from 'lucide-react'
+import { Calendar, Home, Users, Inbox, MoreHorizontal, CheckSquare } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState, useEffect, useRef } from 'react'
 import { setHealixPanelOpen, useHealixPanelOpen } from '@/components/healix/HealixButton'
+import { HealixAvatar } from '@/components/healix/HealixAvatar'
 
 const primaryNavItems = [
   { href: '/dashboard', label: 'Home', icon: Home },
@@ -116,7 +117,7 @@ export function BottomNav() {
             )}
             aria-label="Open Healix"
           >
-            <Sparkles className={cn("h-6 w-6", healixOpen ? "text-vantage-action" : "text-vantage-stone")} />
+            <HealixAvatar state="idle" size={26} />
             <span className={cn("font-medium", healixOpen && "font-semibold")}>Healix</span>
           </button>
 

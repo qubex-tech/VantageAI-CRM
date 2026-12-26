@@ -5,13 +5,14 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
-import { Maximize2, Minimize2, Plus, Send, Sparkles, Square, X } from 'lucide-react'
+import { Maximize2, Minimize2, Plus, Send, Square, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { type HealixContextPayload } from '@/hooks/useHealixContext'
 import { formatMarkdown } from '@/lib/healix-formatter'
 import { ConversationSummary } from '@/components/communications/ConversationSummary'
 import { DraftReplyComposer } from '@/components/communications/DraftReplyComposer'
 import type { ConversationSummaryData } from '@/components/communications/types'
+import { HealixAvatar, healixStatusLabel, type HealixBotState } from './HealixAvatar'
 
 async function fetchJson<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
   const res = await fetch(input, init)
@@ -96,6 +97,8 @@ export function HealixPanel({
   const [expanded, setExpanded] = useState(false)
   const [editingApprovalId, setEditingApprovalId] = useState<string | null>(null)
   const [editedArgsText, setEditedArgsText] = useState('')
+  const [justDone, setJustDone] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -324,6 +327,8 @@ export function HealixPanel({
     setCurrentResponse('')
     setFollowups([])
     setToolTraces([])
+    setJustDone(false)
+    setBlocked(false)
     const controller = new AbortController()
     abortRef.current = controller
     try {
@@ -346,6 +351,7 @@ export function HealixPanel({
       }
       await consumeStream(response)
       await loadThreads()
+      setJustDone(true)
     } catch (error) {
       if ((error as { name?: string }).name === 'AbortError') {
         setMessages((prev) => [
@@ -354,6 +360,7 @@ export function HealixPanel({
         ])
       } else {
         const errorText = error instanceof Error ? error.message : 'Failed to send message'
+        setBlocked(true)
         setMessages((prev) => [
           ...prev,
           { id: Date.now().toString(), role: 'assistant', content: `Error: ${errorText}`, timestamp: new Date() },
@@ -376,6 +383,8 @@ export function HealixPanel({
     if (!conversationId) return
     setIsLoading(true)
     setCurrentResponse('')
+    setJustDone(false)
+    setBlocked(false)
     const controller = new AbortController()
     abortRef.current = controller
     try {
@@ -395,7 +404,9 @@ export function HealixPanel({
       setEditingApprovalId(null)
       await consumeStream(response)
       await loadThreads()
+      setJustDone(true)
     } catch (error) {
+      setBlocked(true)
       setMessages((prev) => [
         ...prev,
         {
@@ -421,7 +432,15 @@ export function HealixPanel({
     setToolTraces([])
     setFollowups([])
     setCurrentResponse('')
+    setJustDone(false)
+    setBlocked(false)
   }
+
+  useEffect(() => {
+    if (!justDone) return
+    const timer = setTimeout(() => setJustDone(false), 1800)
+    return () => clearTimeout(timer)
+  }, [justDone])
 
   const contextChips = []
   if (context.patientId) contextChips.push({ label: 'Patient', value: context.patientId.slice(0, 8) })
@@ -429,6 +448,25 @@ export function HealixPanel({
   if (context.invoiceId) contextChips.push({ label: 'Invoice', value: context.invoiceId.slice(0, 8) })
   if (context.conversationId) contextChips.push({ label: 'Inbox', value: context.conversationId.slice(0, 8) })
   if (context.screenTitle) contextChips.push({ label: 'Screen', value: context.screenTitle })
+
+  const runningTrace = [...toolTraces].reverse().find((trace) => trace.status === 'running')
+  const botState: HealixBotState = pendingApprovals.length
+    ? 'waiting'
+    : blocked
+      ? 'blocked'
+      : runningTrace
+        ? 'working'
+        : isLoading && !currentResponse
+          ? 'thinking'
+          : isLoading
+            ? 'working'
+            : justDone
+              ? 'done'
+              : 'idle'
+  const statusLabel = healixStatusLabel(
+    botState,
+    runningTrace?.label || (isLoading && currentResponse ? 'Writing' : null)
+  )
 
   if (!open || typeof document === 'undefined') return null
 
@@ -440,21 +478,26 @@ export function HealixPanel({
         'max-h-screen'
       )}
     >
-      <aside className={cn('hidden sm:flex w-52 shrink-0 flex-col border-r border-vantage-border bg-vantage-surface', expanded && 'sm:flex')}>
-        <div className="flex items-center justify-between px-3 py-3 border-b border-vantage-border">
-          <span className="text-xs font-semibold uppercase tracking-wide text-vantage-stone">Threads</span>
+      <aside className={cn('hidden sm:flex w-60 shrink-0 flex-col border-r border-vantage-border bg-[#F7F4EC]', expanded && 'sm:flex')}>
+        <div className="flex items-center gap-3 px-3 py-4 border-b border-vantage-border">
+          <HealixAvatar state={botState} size={40} title={`Healix, ${statusLabel}`} />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-semibold text-vantage-ink">Healix</div>
+            <div className="text-[11px] text-vantage-stone truncate">{statusLabel}</div>
+          </div>
           <Button size="icon" variant="ghost" className="h-7 w-7" onClick={startNewChat} aria-label="New chat">
             <Plus className="h-4 w-4" />
           </Button>
         </div>
+        <div className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-vantage-stone">Conversations</div>
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {threads.map((thread) => (
             <button
               key={thread.id}
               onClick={() => loadConversation(thread.id)}
               className={cn(
-                'w-full rounded-lg px-2 py-2 text-left text-xs hover:bg-white',
-                conversationId === thread.id ? 'bg-white border border-vantage-border' : ''
+                'w-full rounded-xl px-2.5 py-2 text-left text-xs hover:bg-white',
+                conversationId === thread.id ? 'bg-white shadow-sm ring-1 ring-vantage-border' : ''
               )}
             >
               <div className="font-medium text-vantage-ink truncate">{thread.title}</div>
@@ -464,11 +507,14 @@ export function HealixPanel({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-vantage-border bg-white">
-          <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="h-5 w-5 text-vantage-action" />
-            <h2 className="text-lg font-semibold text-vantage-ink truncate">Healix</h2>
+      <div className="flex min-w-0 flex-1 flex-col bg-[#FCFBF7]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-vantage-border bg-white/90 backdrop-blur-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <HealixAvatar state={botState} size={38} title={`Healix, ${statusLabel}`} />
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-vantage-ink truncate">Healix</h2>
+              <p className="text-[11px] text-vantage-stone truncate">{statusLabel}</p>
+            </div>
           </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-8 w-8 sm:hidden" onClick={startNewChat} aria-label="New chat">
@@ -534,25 +580,38 @@ export function HealixPanel({
             </div>
           )}
 
-          <div className="flex-1 px-4 py-4 space-y-4 bg-white">
+          <div className="flex-1 px-4 py-5 space-y-5">
             {messages.length === 0 && !isLoading && (
-              <div className="text-center text-gray-500 text-sm py-8">
-                <Sparkles className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                <p>Start a conversation with Healix</p>
-                <p className="text-xs mt-1">Press Cmd/Ctrl+K to focus</p>
+              <div className="flex flex-col items-center text-center py-12">
+                <HealixAvatar state="idle" size={72} title="Healix" />
+                <p className="mt-4 text-base font-semibold text-vantage-ink">Healix</p>
+                <p className="mt-1 max-w-sm text-sm text-vantage-stone">
+                  Your staff operations bot. Ask about patients, schedule, inbox, or insurance.
+                </p>
+                <p className="text-xs mt-2 text-vantage-muted">Press Cmd/Ctrl+K to focus</p>
               </div>
             )}
 
             {messages.map((message) => (
-              <div key={message.id} className={cn('flex', message.role === 'user' ? 'justify-end' : 'justify-start')}>
+              <div
+                key={message.id}
+                className={cn('flex gap-2.5', message.role === 'user' ? 'justify-end' : 'justify-start')}
+              >
+                {message.role !== 'user' && (
+                  <HealixAvatar
+                    state={message.content.startsWith('Error:') ? 'blocked' : 'idle'}
+                    size={28}
+                    className="mt-0.5"
+                  />
+                )}
                 <div
                   className={cn(
-                    'max-w-[85%] rounded-lg px-3 py-2',
+                    'max-w-[85%]',
                     message.role === 'user'
-                      ? 'bg-vantage-forest text-white'
+                      ? 'rounded-2xl rounded-br-md bg-vantage-forest px-3.5 py-2 text-white'
                       : message.role === 'tool'
-                        ? 'bg-blue-50 text-blue-900 border border-blue-200'
-                        : 'bg-vantage-surface text-vantage-ink'
+                        ? 'rounded-xl border border-vantage-border bg-white px-3 py-2 text-vantage-stone'
+                        : 'min-w-0 pt-0.5 text-vantage-ink'
                   )}
                 >
                   {message.role === 'assistant' ? (
@@ -568,25 +627,30 @@ export function HealixPanel({
             ))}
 
             {toolTraces.length > 0 && (
-              <div className="space-y-1">
+              <div className="space-y-1 pl-10">
                 {toolTraces.map((trace) => (
-                  <div key={trace.id} className="text-xs rounded-md border border-vantage-border bg-vantage-surface px-2 py-1.5 text-vantage-ink">
-                    <span className="font-medium">{trace.label}</span>
+                  <div key={trace.id} className="text-xs text-vantage-stone">
+                    <span className="font-medium text-vantage-ink">{trace.label}</span>
                     {trace.summary ? ` — ${trace.summary}` : trace.status === 'running' ? '…' : ''}
                   </div>
                 ))}
               </div>
             )}
 
-            {currentResponse && (
-              <div className="flex justify-start">
-                <div className="max-w-[85%] rounded-lg px-3 py-2 bg-gray-100 text-gray-900">
-                  <div
-                    className="text-sm break-words prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html: formatMarkdown(currentResponse) + '<span class="inline-block w-2 h-4 bg-gray-900 animate-pulse ml-1"></span>',
-                    }}
-                  />
+            {(isLoading || currentResponse) && (
+              <div className="flex justify-start gap-2.5 healix-presence">
+                <HealixAvatar state={botState} size={28} className="mt-0.5" title={`Healix, ${statusLabel}`} />
+                <div className="min-w-0 max-w-[85%] pt-0.5">
+                  {currentResponse ? (
+                    <div
+                      className="text-sm break-words prose prose-sm max-w-none text-vantage-ink"
+                      dangerouslySetInnerHTML={{
+                        __html: formatMarkdown(currentResponse),
+                      }}
+                    />
+                  ) : (
+                    <p className="text-sm text-vantage-stone">{statusLabel}</p>
+                  )}
                 </div>
               </div>
             )}
@@ -595,8 +659,11 @@ export function HealixPanel({
         </div>
 
         {pendingApprovals.length > 0 && (
-          <div className="px-4 py-3 border-t border-gray-200 bg-amber-50">
-            <h3 className="text-xs font-semibold text-gray-900 mb-2">Approval required</h3>
+          <div className="px-4 py-3 border-t border-amber-200 bg-amber-50">
+            <div className="mb-2 flex items-center gap-2">
+              <HealixAvatar state="waiting" size={22} />
+              <h3 className="text-xs font-semibold text-gray-900">Healix is waiting for your approval</h3>
+            </div>
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {pendingApprovals.map((approval) => (
                 <Card key={approval.id} className="p-2">
@@ -665,23 +732,24 @@ export function HealixPanel({
             event.preventDefault()
             if (input.trim()) sendMessage(input.trim())
           }}
-          className="px-4 py-3 border-t border-gray-200 bg-white"
+          className="px-4 py-3 border-t border-vantage-border bg-white"
         >
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2 rounded-full border border-vantage-border bg-[#F7F4EC] px-2 py-1.5 focus-within:border-vantage-pale-border focus-within:bg-white">
+            <HealixAvatar state={botState} size={28} />
             <Input
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={context.patientId ? 'Ask Healix about this patient...' : 'Ask Healix anything...'}
+              placeholder={context.patientId ? 'Message Healix about this patient' : 'Message Healix'}
               disabled={isLoading}
-              className="flex-1 text-sm"
+              className="flex-1 border-0 bg-transparent text-sm shadow-none focus-visible:ring-0"
             />
             {isLoading ? (
-              <Button type="button" size="icon" variant="outline" onClick={() => abortRef.current?.abort()} aria-label="Stop">
+              <Button type="button" size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => abortRef.current?.abort()} aria-label="Stop">
                 <Square className="h-4 w-4" />
               </Button>
             ) : (
-              <Button type="submit" disabled={!input.trim()} size="icon" className="flex-shrink-0">
+              <Button type="submit" disabled={!input.trim()} size="icon" className="h-8 w-8 flex-shrink-0 rounded-full">
                 <Send className="h-4 w-4" />
               </Button>
             )}

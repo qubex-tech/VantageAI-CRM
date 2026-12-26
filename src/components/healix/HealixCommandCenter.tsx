@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Sparkles, ArrowRight, Phone, PhoneForwarded, PhoneOff } from 'lucide-react'
+import { ArrowRight, Phone, PhoneForwarded, PhoneOff } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,6 +10,7 @@ import {
   setHealixPendingPrompt,
   setHealixPanelOpen,
 } from '@/components/healix/HealixButton'
+import { HealixAvatar } from '@/components/healix/HealixAvatar'
 import type { HealixContextPayload } from '@/hooks/useHealixContext'
 
 export interface HealixFrontDeskStats {
@@ -69,7 +70,7 @@ export function HealixCommandCenter({ context, frontDeskStats }: HealixCommandCe
       <div className="p-4">
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <div className="flex-1 flex items-center gap-2 rounded-[10px] border border-vantage-border bg-vantage-surface/70 focus-within:border-vantage-pale-border focus-within:bg-white transition-colors px-3">
-            <Sparkles className="h-4 w-4 text-vantage-action flex-shrink-0" />
+            <HealixAvatar state="idle" size={22} className="flex-shrink-0" />
             <Input
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}

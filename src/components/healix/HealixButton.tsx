@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Sparkles } from 'lucide-react'
+import { HealixAvatar } from './HealixAvatar'
 import { HealixPanel } from './HealixPanel'
 import { useHealixContext, type HealixContextPayload } from '@/hooks/useHealixContext'
 
@@ -141,7 +141,7 @@ export function HealixButton({
         onClick={() => setHealixPanelOpen(!open)}
         className="gap-2 rounded-full border-vantage-pale-border bg-vantage-pale text-vantage-forest hover:bg-[#DCFCE7] hover:text-vantage-forest"
       >
-        <Sparkles className="h-4 w-4 text-vantage-action" />
+        <HealixAvatar state="idle" size={22} />
         <span className="hidden sm:inline">Healix</span>
       </Button>
       <HealixPanel
