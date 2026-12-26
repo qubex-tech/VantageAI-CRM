@@ -5,7 +5,7 @@ Healix is the staff operations agent for the Medical CRM. It provides operationa
 ## Features
 
 - **Conversation workspace**: thread list, resume after refresh, titles, streaming prose, and a stop button
-- **Tool-calling loop**: Healix calls session-scoped MCP tools in process. Reads run immediately; writes pause for Approve / Edit / Cancel
+- **Tool-calling loop**: Healix calls session-scoped MCP tools in process through the OpenAI Responses API. Reads run immediately; writes pause for Approve / Edit / Cancel
 - **Context-aware**: page chips for patient, appointment, inbox thread, and screen
 - **Mobile entry**: BottomNav Healix button plus the header control
 - **Multi-tenant**: practice and user always come from the staff session

@@ -48,6 +48,16 @@ export function healixOpenAiTools(): OpenAI.Chat.Completions.ChatCompletionTool[
   }))
 }
 
+export function healixResponseTools(): OpenAI.Responses.FunctionTool[] {
+  return listInternalTools('staff_ops').map((tool) => ({
+    type: 'function',
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.input_schema as Record<string, unknown>,
+    strict: false,
+  }))
+}
+
 export function healixToolLabel(toolName: string): string {
   return TOOL_LABELS[toolName] || `Running ${toolName}`
 }

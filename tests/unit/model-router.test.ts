@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { estimateCostUsd, resolveModel, shouldEscalateHealixTurn } from '@/lib/ai/model-router'
+import { estimateCostUsd, resolveModel, shouldEscalateHealixTurn, usesReasoningDefaults } from '@/lib/ai/model-router'
 
 const ORIGINAL_ENV = { ...process.env }
 
@@ -32,6 +32,13 @@ describe('model router', () => {
       cachedInputTokens: 0,
     })
     expect(cost).toBeCloseTo(0.012, 5)
+  })
+
+  it('treats GPT-6 defaults as reasoning models that omit Chat Completions temperature', () => {
+    expect(usesReasoningDefaults('gpt-6.1-terra')).toBe(true)
+    expect(usesReasoningDefaults('gpt-6.2-sol')).toBe(true)
+    expect(usesReasoningDefaults('gpt-6-luna')).toBe(true)
+    expect(usesReasoningDefaults('gpt-4o-mini')).toBe(false)
   })
 
   it('escalates multi-step planning and repeated tool errors', () => {

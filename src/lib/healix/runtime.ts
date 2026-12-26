@@ -1,12 +1,13 @@
 import type OpenAI from 'openai'
 import { prisma } from '@/lib/db'
-import { completeChat, resolveModel, shouldEscalateHealixTurn, streamChat } from '@/lib/ai/model-router'
+import { completeChat, shouldEscalateHealixTurn, streamResponsesTurn } from '@/lib/ai/model-router'
 import { invokeInternalTool } from '@/lib/mcp/internal'
 import { isWriteTool } from '@/lib/mcp/purposes'
 import { HEALIX_AGENT_SYSTEM_PROMPT, HEALIX_TITLE_PROMPT } from './prompt'
 import { buildHealixContextString } from './context'
-import { loadRecentHealixMessages, messageText } from './history'
-import { healixOpenAiTools, healixToolLabel, healixToolRisk } from './tools'
+import { loadRecentHealixMessages } from './history'
+import { historyToResponseInput, responseItemsForReplay } from './responses'
+import { healixResponseTools, healixToolLabel, healixToolRisk } from './tools'
 import { redactToolArgs, summarizeToolOutput } from './redact'
 
 const MAX_TOOL_ROUNDS = 6
@@ -61,41 +62,7 @@ export async function runHealixTurn(input: HealixTurnInput, emit: Emit): Promise
     locale: input.locale,
   })
 
-  const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-    { role: 'system', content: HEALIX_AGENT_SYSTEM_PROMPT },
-  ]
-  if (contextString) {
-    messages.push({ role: 'system', content: `Current page context:\n${contextString}` })
-  }
-  for (const msg of history) {
-    if (msg.role === 'user') {
-      messages.push({ role: 'user', content: messageText(msg.content) })
-    } else if (msg.role === 'assistant') {
-      const content = msg.content as Record<string, unknown>
-      if (Array.isArray(content.tool_calls)) {
-        messages.push({
-          role: 'assistant',
-          content: typeof content.text === 'string' ? content.text : null,
-          tool_calls: content.tool_calls as OpenAI.Chat.Completions.ChatCompletionMessageToolCall[],
-        })
-      } else {
-        messages.push({ role: 'assistant', content: messageText(msg.content) })
-      }
-    } else if (msg.role === 'tool') {
-      const content = msg.content as Record<string, unknown>
-      messages.push({
-        role: 'tool',
-        tool_call_id: typeof content.toolCallId === 'string' ? content.toolCallId : msg.id,
-        content: JSON.stringify(content.result ?? content),
-      })
-    } else if (msg.role === 'system') {
-      messages.push({ role: 'user', content: messageText(msg.content) })
-    }
-  }
-  const lastVisibleUser = [...history].reverse().find((msg) => msg.role === 'user' || msg.role === 'system')
-  if (!lastVisibleUser || messageText(lastVisibleUser.content) !== input.userMessage) {
-    messages.push({ role: 'user', content: input.userMessage })
-  }
+  const inputItems = historyToResponseInput(history, input.userMessage, contextString)
 
   let toolErrorCount = 0
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
@@ -105,7 +72,7 @@ export async function runHealixTurn(input: HealixTurnInput, emit: Emit): Promise
     }
 
     const task = shouldEscalateHealixTurn(input.userMessage, toolErrorCount) ? 'healix.escalate' : 'healix.agent'
-    const streamed = await streamModelTurn(task, messages, emit, input.abortSignal)
+    const streamed = await streamModelTurn(task, inputItems, emit, input.abortSignal)
     if (streamed.aborted) {
       emit({ type: 'error', error: 'Stopped' })
       return
@@ -117,7 +84,7 @@ export async function runHealixTurn(input: HealixTurnInput, emit: Emit): Promise
         data: {
           conversationId: input.conversationId,
           role: 'assistant',
-          content: { text },
+          content: { text, responseItems: jsonValue(streamed.outputItems) },
         },
       })
       emit({ type: 'followups', items: suggestFollowups(input.userMessage, text) })
@@ -130,6 +97,7 @@ export async function runHealixTurn(input: HealixTurnInput, emit: Emit): Promise
         role: 'assistant',
         content: {
           text: streamed.text,
+          responseItems: jsonValue(streamed.outputItems),
           tool_calls: streamed.toolCalls.map((call) => ({
             id: call.id,
             type: 'function',
@@ -138,15 +106,7 @@ export async function runHealixTurn(input: HealixTurnInput, emit: Emit): Promise
         },
       },
     })
-    messages.push({
-      role: 'assistant',
-      content: streamed.text || null,
-      tool_calls: streamed.toolCalls.map((call) => ({
-        id: call.id,
-        type: 'function',
-        function: { name: call.name, arguments: call.arguments },
-      })),
-    })
+    inputItems.push(...responseItemsForReplay(streamed.outputItems))
 
     for (const call of streamed.toolCalls) {
       const args = parseArgs(call.arguments)
@@ -228,10 +188,10 @@ export async function runHealixTurn(input: HealixTurnInput, emit: Emit): Promise
           },
         },
       })
-      messages.push({
-        role: 'tool',
-        tool_call_id: call.id,
-        content: JSON.stringify(output),
+      inputItems.push({
+        type: 'function_call_output',
+        call_id: call.id,
+        output: JSON.stringify(output),
       })
     }
   }
@@ -379,46 +339,27 @@ export async function generateHealixTitle(userMessage: string): Promise<string> 
 
 async function streamModelTurn(
   task: 'healix.agent' | 'healix.escalate',
-  messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[],
+  input: OpenAI.Responses.ResponseInputItem[],
   emit: Emit,
   abortSignal?: AbortSignal
-): Promise<{ text: string; toolCalls: PendingToolCall[]; aborted: boolean }> {
-  resolveModel(task)
-  const stream = await streamChat({
+): Promise<{
+  text: string
+  toolCalls: PendingToolCall[]
+  outputItems: OpenAI.Responses.ResponseOutputItem[]
+  aborted: boolean
+}> {
+  return streamResponsesTurn({
     task,
-    messages,
-    temperature: 0.4,
-    tools: healixOpenAiTools(),
-    toolChoice: 'auto',
+    instructions: HEALIX_AGENT_SYSTEM_PROMPT,
+    input,
+    tools: healixResponseTools(),
+    abortSignal,
+    onTextDelta: (delta) => emit({ type: 'token', content: delta }),
   })
+}
 
-  let text = ''
-  const toolCalls = new Map<number, PendingToolCall>()
-  for await (const chunk of stream) {
-    if (abortSignal?.aborted) {
-      return { text, toolCalls: [...toolCalls.values()], aborted: true }
-    }
-    const delta = chunk.choices[0]?.delta
-    if (delta?.content) {
-      text += delta.content
-      emit({ type: 'token', content: delta.content })
-    }
-    if (delta?.tool_calls) {
-      for (const toolDelta of delta.tool_calls) {
-        const current = toolCalls.get(toolDelta.index) || { id: '', name: '', arguments: '' }
-        if (toolDelta.id) current.id = toolDelta.id
-        if (toolDelta.function?.name) current.name += toolDelta.function.name
-        if (toolDelta.function?.arguments) current.arguments += toolDelta.function.arguments
-        toolCalls.set(toolDelta.index, current)
-      }
-    }
-  }
-
-  return {
-    text,
-    toolCalls: [...toolCalls.values()].filter((call) => call.id && call.name),
-    aborted: false,
-  }
+function jsonValue(value: unknown): object {
+  return JSON.parse(JSON.stringify(value)) as object
 }
 
 function parseArgs(raw: string): Record<string, unknown> {

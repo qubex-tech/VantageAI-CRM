@@ -115,6 +115,21 @@ function remapLegacy(model: string, tier: ModelTier): string {
   return model
 }
 
+/** GPT-5+, GPT-6, and o-series models reject custom sampling while reasoning is on. */
+export function usesReasoningDefaults(model: string): boolean {
+  return /^(gpt-5|gpt-6|o1|o3|o4)/i.test(model)
+}
+
+function chatSamplingParams(model: string, temperature?: number, maxTokens?: number) {
+  if (usesReasoningDefaults(model)) {
+    return maxTokens != null ? { max_completion_tokens: maxTokens } : {}
+  }
+  return {
+    ...(temperature != null ? { temperature } : {}),
+    ...(maxTokens != null ? { max_tokens: maxTokens } : {}),
+  }
+}
+
 export function estimateCostUsd(model: string, usage: TokenUsage): number {
   const prices = MODEL_PRICES[model] || MODEL_PRICES['gpt-6.1-terra']
   const uncached = Math.max(0, usage.inputTokens - usage.cachedInputTokens)
@@ -186,8 +201,7 @@ export async function completeChat(params: {
     const completion = await getOpenAIClient().chat.completions.create({
       model: resolved.model,
       messages: params.messages,
-      temperature: params.temperature,
-      max_tokens: params.maxTokens,
+      ...chatSamplingParams(resolved.model, params.temperature, params.maxTokens),
       response_format: params.responseFormat,
       tools: params.tools,
       tool_choice: params.toolChoice,
@@ -227,7 +241,7 @@ export async function streamChat(params: {
     const stream = await getOpenAIClient().chat.completions.create({
       model: resolved.model,
       messages: params.messages,
-      temperature: params.temperature,
+      ...chatSamplingParams(resolved.model, params.temperature),
       tools: params.tools,
       tool_choice: params.toolChoice,
       stream: true,
@@ -268,6 +282,89 @@ async function* wrapStreamWithUsageLog(
     logModelUsage({
       task,
       model,
+      usage,
+      latencyMs: Date.now() - started,
+      ok,
+    })
+  }
+}
+
+export interface ResponsesTurnResult {
+  text: string
+  toolCalls: Array<{ id: string; name: string; arguments: string }>
+  outputItems: OpenAI.Responses.ResponseOutputItem[]
+  aborted: boolean
+}
+
+export async function streamResponsesTurn(params: {
+  task: ModelTask
+  instructions: string
+  input: OpenAI.Responses.ResponseInputItem[]
+  tools: OpenAI.Responses.FunctionTool[]
+  abortSignal?: AbortSignal
+  onTextDelta?: (delta: string) => void
+}): Promise<ResponsesTurnResult> {
+  assertLlmPhiAllowed()
+  const resolved = resolveModel(params.task)
+  const started = Date.now()
+  let usage: TokenUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 }
+  let ok = false
+  try {
+    const stream = await getOpenAIClient().responses.create({
+      model: resolved.model,
+      instructions: params.instructions,
+      input: params.input,
+      tools: params.tools,
+      tool_choice: 'auto',
+      stream: true,
+      store: false,
+      include: ['reasoning.encrypted_content'],
+    })
+
+    let text = ''
+    let outputItems: OpenAI.Responses.ResponseOutputItem[] = []
+    for await (const event of stream) {
+      if (params.abortSignal?.aborted) {
+        return { text, toolCalls: [], outputItems, aborted: true }
+      }
+      if (event.type === 'response.output_text.delta' && event.delta) {
+        text += event.delta
+        params.onTextDelta?.(event.delta)
+      }
+      if (event.type === 'response.completed' || event.type === 'response.incomplete') {
+        outputItems = event.response.output ?? []
+        if (event.response.usage) {
+          usage = {
+            inputTokens: event.response.usage.input_tokens ?? 0,
+            outputTokens: event.response.usage.output_tokens ?? 0,
+            cachedInputTokens: event.response.usage.input_tokens_details?.cached_tokens ?? 0,
+          }
+        }
+        if (!text && event.response.output_text) {
+          text = event.response.output_text
+        }
+      }
+      if (event.type === 'response.failed') {
+        throw new Error(event.response.error?.message || 'The model failed to complete this turn.')
+      }
+      if (event.type === 'error') {
+        throw new Error(event.message || 'The model stream failed.')
+      }
+    }
+
+    const toolCalls = outputItems.flatMap((item) => {
+      if (item.type !== 'function_call' || !item.call_id || !item.name) return []
+      return [{ id: item.call_id, name: item.name, arguments: item.arguments || '{}' }]
+    })
+    ok = true
+    return { text, toolCalls, outputItems, aborted: false }
+  } catch (error) {
+    ok = false
+    throw error
+  } finally {
+    logModelUsage({
+      task: params.task,
+      model: resolved.model,
       usage,
       latencyMs: Date.now() - started,
       ok,
