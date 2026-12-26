@@ -13,6 +13,8 @@ import { ConversationSummary } from '@/components/communications/ConversationSum
 import { DraftReplyComposer } from '@/components/communications/DraftReplyComposer'
 import type { ConversationSummaryData } from '@/components/communications/types'
 import { HealixAvatar, healixStatusLabel, type HealixBotState } from './HealixAvatar'
+import FadeContent from '@/components/react-bits/FadeContent'
+import Magnet from '@/components/react-bits/Magnet'
 
 async function fetchJson<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
   const res = await fetch(input, init)
@@ -582,14 +584,14 @@ export function HealixPanel({
 
           <div className="flex-1 px-4 py-5 space-y-5">
             {messages.length === 0 && !isLoading && (
-              <div className="flex flex-col items-center text-center py-12">
+              <FadeContent trigger="mount" duration={0.45} blur={8} effect="focus" className="flex flex-col items-center text-center py-12">
                 <HealixAvatar state="idle" size={72} title="Healix" />
                 <p className="mt-4 text-base font-semibold text-vantage-ink">Healix</p>
                 <p className="mt-1 max-w-sm text-sm text-vantage-stone">
                   Your staff operations bot. Ask about patients, schedule, inbox, or insurance.
                 </p>
                 <p className="text-xs mt-2 text-vantage-muted">Press Cmd/Ctrl+K to focus</p>
-              </div>
+              </FadeContent>
             )}
 
             {messages.map((message) => (
@@ -638,7 +640,7 @@ export function HealixPanel({
             )}
 
             {(isLoading || currentResponse) && (
-              <div className="flex justify-start gap-2.5 healix-presence">
+              <FadeContent trigger="mount" duration={0.28} blur={6} className="flex justify-start gap-2.5 healix-presence">
                 <HealixAvatar state={botState} size={28} className="mt-0.5" title={`Healix, ${statusLabel}`} />
                 <div className="min-w-0 max-w-[85%] pt-0.5">
                   {currentResponse ? (
@@ -652,7 +654,7 @@ export function HealixPanel({
                     <p className="text-sm text-vantage-stone">{statusLabel}</p>
                   )}
                 </div>
-              </div>
+              </FadeContent>
             )}
             <div ref={messagesEndRef} />
           </div>
@@ -720,9 +722,11 @@ export function HealixPanel({
         {followups.length > 0 && (
           <div className="px-4 py-2 border-t border-gray-200 flex flex-wrap gap-2">
             {followups.map((item) => (
-              <Button key={item} size="sm" variant="outline" className="h-7 text-xs" onClick={() => sendMessage(item)}>
-                {item}
-              </Button>
+              <Magnet key={item} padding={28} magnetStrength={4} maxOffset={5} tilt={6}>
+                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => sendMessage(item)}>
+                  {item}
+                </Button>
+              </Magnet>
             ))}
           </div>
         )}
@@ -749,9 +753,11 @@ export function HealixPanel({
                 <Square className="h-4 w-4" />
               </Button>
             ) : (
-              <Button type="submit" disabled={!input.trim()} size="icon" className="h-8 w-8 flex-shrink-0 rounded-full">
-                <Send className="h-4 w-4" />
-              </Button>
+              <Magnet padding={24} magnetStrength={3.4} maxOffset={4} scale={1.06} disabled={!input.trim()}>
+                <Button type="submit" disabled={!input.trim()} size="icon" className="h-8 w-8 flex-shrink-0 rounded-full">
+                  <Send className="h-4 w-4" />
+                </Button>
+              </Magnet>
             )}
           </div>
         </form>

@@ -11,6 +11,7 @@ import {
   setHealixPanelOpen,
 } from '@/components/healix/HealixButton'
 import { HealixAvatar } from '@/components/healix/HealixAvatar'
+import Magnet from '@/components/react-bits/Magnet'
 import type { HealixContextPayload } from '@/hooks/useHealixContext'
 
 export interface HealixFrontDeskStats {
@@ -85,14 +86,16 @@ export function HealixCommandCenter({ context, frontDeskStats }: HealixCommandCe
               aria-label="Message Healix"
             />
           </div>
-          <Button
-            type="submit"
-            size="sm"
-            className="rounded-[10px] bg-vantage-forest hover:bg-vantage-forest-deep text-white flex-shrink-0 gap-1.5"
-          >
-            Ask
-            <ArrowRight className="h-3.5 w-3.5 hidden sm:inline" />
-          </Button>
+          <Magnet padding={36} magnetStrength={3.2} maxOffset={6} tilt={8} scale={1.03}>
+            <Button
+              type="submit"
+              size="sm"
+              className="rounded-[10px] bg-vantage-forest hover:bg-vantage-forest-deep text-white flex-shrink-0 gap-1.5"
+            >
+              Ask
+              <ArrowRight className="h-3.5 w-3.5 hidden sm:inline" />
+            </Button>
+          </Magnet>
         </form>
 
         {frontDeskStats && (
@@ -147,14 +150,15 @@ export function HealixCommandCenter({ context, frontDeskStats }: HealixCommandCe
           )}
           <div className="flex flex-wrap gap-1.5">
             {frontDeskPrompts.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className="text-xs text-vantage-stone hover:text-vantage-forest hover:bg-vantage-pale px-2 py-1 rounded-full transition-colors"
-                onClick={() => sendPrompt(item.prompt)}
-              >
-                {item.label}
-              </button>
+              <Magnet key={item.label} padding={24} magnetStrength={4.2} maxOffset={4}>
+                <button
+                  type="button"
+                  className="text-xs text-vantage-stone hover:text-vantage-forest hover:bg-vantage-pale px-2 py-1 rounded-full transition-colors"
+                  onClick={() => sendPrompt(item.prompt)}
+                >
+                  {item.label}
+                </button>
+              </Magnet>
             ))}
           </div>
         </div>

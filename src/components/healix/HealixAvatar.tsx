@@ -1,18 +1,17 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import {
+  helixAngles,
+  helixRungs,
+  helixStrandPath,
+  staticHelixAngles,
+  type HealixBotState,
+  type HelixAngles,
+} from '@/lib/healix/helix-motion'
 
-export type HealixBotState = 'idle' | 'thinking' | 'working' | 'waiting' | 'blocked' | 'done'
-
-const STATE_SPEED: Record<HealixBotState, number> = {
-  idle: 0.7,
-  thinking: 2.1,
-  working: 3.4,
-  waiting: 0.95,
-  blocked: 0.35,
-  done: 0.55,
-}
+export type { HealixBotState }
 
 const STATE_LABEL: Record<HealixBotState, string> = {
   idle: 'Ready',
@@ -35,28 +34,30 @@ export function healixStatusLabel(state: HealixBotState, detail?: string | null)
   return STATE_LABEL[state]
 }
 
-function strandPoint(size: number, phase: number, t: number, offset: number) {
-  const pad = size * 0.16
-  const radius = size * 0.3
-  const angle = phase + t * Math.PI * 2.4 + offset
-  return {
-    x: size / 2 + Math.sin(angle) * radius,
-    y: pad + t * (size - pad * 2),
-    z: Math.cos(angle),
-  }
-}
-
-function strandPath(size: number, phase: number, offset: number, samples: number) {
-  const points = Array.from({ length: samples }, (_, index) => {
-    const t = index / (samples - 1)
-    return strandPoint(size, phase, t, offset)
-  })
-  return points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ')
+function palette(state: HealixBotState) {
+  if (state === 'waiting') return { front: '#92400E', back: '#D97706', rung: '#B45309' }
+  if (state === 'blocked') return { front: '#991B1B', back: '#EF4444', rung: '#B91C1C' }
+  return { front: '#14532D', back: '#16A34A', rung: '#15803D' }
 }
 
 export function HealixAvatar({ state = 'idle', size = 32, className, title }: HealixAvatarProps) {
-  const [phase, setPhase] = useState(0.4)
+  const rootRef = useRef<HTMLSpanElement>(null)
+  const strandARef = useRef<SVGPathElement>(null)
+  const strandBRef = useRef<SVGPathElement>(null)
+  const rungRefs = useRef<Array<SVGLineElement | null>>([])
+  const stateRef = useRef(state)
   const [reducedMotion, setReducedMotion] = useState(false)
+  stateRef.current = state
+
+  const samples = size < 28 ? 20 : 32
+  const rungCount = size < 28 ? 5 : 8
+  const colors = palette(state)
+  const stroke = Math.max(1.8, size * 0.085)
+  const rungStroke = Math.max(1.3, size * 0.05)
+  const initial = staticHelixAngles()
+  const initialA = helixStrandPath(size, 0, initial, samples)
+  const initialB = helixStrandPath(size, Math.PI, initial, samples)
+  const initialRungs = helixRungs(size, initial, rungCount)
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -67,58 +68,74 @@ export function HealixAvatar({ state = 'idle', size = 32, className, title }: He
   }, [])
 
   useEffect(() => {
+    const paint = (angles: HelixAngles) => {
+      const strandA = helixStrandPath(size, 0, angles, samples)
+      const strandB = helixStrandPath(size, Math.PI, angles, samples)
+      const frontIsA = strandA.depth >= strandB.depth
+      const a = strandARef.current
+      const b = strandBRef.current
+      if (!a || !b) return
+
+      a.setAttribute('d', strandA.d)
+      b.setAttribute('d', strandB.d)
+      a.setAttribute('stroke', frontIsA ? colors.front : colors.back)
+      b.setAttribute('stroke', frontIsA ? colors.back : colors.front)
+      a.setAttribute('stroke-width', String(frontIsA ? stroke : stroke * 0.9))
+      b.setAttribute('stroke-width', String(frontIsA ? stroke * 0.9 : stroke))
+      a.setAttribute('opacity', '1')
+      b.setAttribute('opacity', '1')
+
+      const parent = a.parentNode
+      if (parent) {
+        if (frontIsA) {
+          parent.appendChild(b)
+          parent.appendChild(a)
+        } else {
+          parent.appendChild(a)
+          parent.appendChild(b)
+        }
+      }
+
+      helixRungs(size, angles, rungCount).forEach((rung, index) => {
+        const line = rungRefs.current[index]
+        if (!line) return
+        line.setAttribute('x1', rung.a.x.toFixed(2))
+        line.setAttribute('y1', rung.a.y.toFixed(2))
+        line.setAttribute('x2', rung.b.x.toFixed(2))
+        line.setAttribute('y2', rung.b.y.toFixed(2))
+        const near = Math.max(0.72, Math.min(1, 0.82 + rung.depth / (size * 1.4)))
+        line.setAttribute('opacity', near.toFixed(2))
+      })
+    }
+
+    paint(reducedMotion ? staticHelixAngles() : helixAngles(stateRef.current, 0.4, size < 28))
     if (reducedMotion) return
+
     let frame = 0
-    let last = performance.now()
+    let start = performance.now()
+    let visible = true
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true
+    })
+    if (rootRef.current) observer.observe(rootRef.current)
+
     const tick = (now: number) => {
-      const delta = Math.min(0.05, (now - last) / 1000)
-      last = now
-      setPhase((value) => value + delta * STATE_SPEED[state])
+      if (visible && !document.hidden) {
+        const time = (now - start) / 1000
+        paint(helixAngles(stateRef.current, time, size < 28))
+      }
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [reducedMotion, state])
-
-  const samples = size < 28 ? 18 : 28
-  const rungCount = size < 28 ? 5 : 8
-  const geometry = useMemo(() => {
-    const rungs = Array.from({ length: rungCount }, (_, index) => {
-      const t = (index + 0.5) / rungCount
-      return {
-        a: strandPoint(size, phase, t, 0),
-        b: strandPoint(size, phase, t, Math.PI),
-      }
-    })
-    return {
-      strandA: strandPath(size, phase, 0, samples),
-      strandB: strandPath(size, phase, Math.PI, samples),
-      rungs,
-      frontIsA: Math.cos(phase) >= 0,
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
     }
-  }, [phase, rungCount, samples, size])
-
-  const strandA = state === 'waiting' ? '#B45309' : state === 'blocked' ? '#B91C1C' : '#14532D'
-  const strandB = state === 'waiting' ? '#D97706' : state === 'blocked' ? '#EF4444' : '#16A34A'
-  const rung = state === 'waiting' ? '#FCD34D' : state === 'blocked' ? '#FECACA' : '#86EFAC'
-  const stroke = Math.max(1.6, size * 0.075)
-  const bob = reducedMotion ? 0 : Math.sin(phase * (state === 'working' ? 3.2 : 1.6)) * (state === 'idle' ? 0.5 : 1)
-  const squash = state === 'thinking' ? 1.03 : state === 'working' ? 1.07 : 1
-
-  const strand = (d: string, color: string, key: string) => (
-    <path
-      key={key}
-      d={d}
-      fill="none"
-      stroke={color}
-      strokeWidth={stroke}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  )
+  }, [colors.back, colors.front, reducedMotion, rungCount, samples, size, stroke])
 
   return (
     <span
+      ref={rootRef}
       className={cn(
         'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-vantage-pale ring-1 ring-vantage-pale-border',
         state === 'waiting' && 'bg-amber-50 ring-amber-200',
@@ -131,36 +148,24 @@ export function HealixAvatar({ state = 'idle', size = 32, className, title }: He
       role={title ? 'img' : undefined}
       aria-label={title}
     >
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="block"
-        style={{ transform: `translateY(${bob}px) scale(${squash})` }}
-      >
-        {geometry.rungs.map((rungPair, index) => (
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="block">
+        {Array.from({ length: rungCount }, (_, index) => (
           <line
             key={`rung-${index}`}
-            x1={rungPair.a.x}
-            y1={rungPair.a.y}
-            x2={rungPair.b.x}
-            y2={rungPair.b.y}
-            stroke={rung}
-            strokeWidth={Math.max(1.2, size * 0.045)}
+            ref={(node) => {
+              rungRefs.current[index] = node
+            }}
+            x1={initialRungs[index].a.x}
+            y1={initialRungs[index].a.y}
+            x2={initialRungs[index].b.x}
+            y2={initialRungs[index].b.y}
+            stroke={colors.rung}
+            strokeWidth={rungStroke}
             strokeLinecap="round"
           />
         ))}
-        {geometry.frontIsA ? (
-          <>
-            {strand(geometry.strandB, strandB, 'back')}
-            {strand(geometry.strandA, strandA, 'front')}
-          </>
-        ) : (
-          <>
-            {strand(geometry.strandA, strandA, 'back')}
-            {strand(geometry.strandB, strandB, 'front')}
-          </>
-        )}
+        <path ref={strandBRef} d={initialB.d} fill="none" stroke={colors.back} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
+        <path ref={strandARef} d={initialA.d} fill="none" stroke={colors.front} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
   )

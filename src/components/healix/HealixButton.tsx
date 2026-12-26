@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { HealixAvatar } from './HealixAvatar'
+import Magnet from '@/components/react-bits/Magnet'
 import { HealixPanel } from './HealixPanel'
 import { useHealixContext, type HealixContextPayload } from '@/hooks/useHealixContext'
 
@@ -135,15 +136,17 @@ export function HealixButton({
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setHealixPanelOpen(!open)}
-        className="gap-2 rounded-full border-vantage-pale-border bg-vantage-pale text-vantage-forest hover:bg-[#DCFCE7] hover:text-vantage-forest"
-      >
-        <HealixAvatar state="idle" size={22} />
-        <span className="hidden sm:inline">Healix</span>
-      </Button>
+      <Magnet padding={42} magnetStrength={3.2} maxOffset={7} tilt={10} scale={1.04}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setHealixPanelOpen(!open)}
+          className="gap-2 rounded-full border-vantage-pale-border bg-vantage-pale text-vantage-forest hover:bg-[#DCFCE7] hover:text-vantage-forest"
+        >
+          <HealixAvatar state="idle" size={22} />
+          <span className="hidden sm:inline">Healix</span>
+        </Button>
+      </Magnet>
       <HealixPanel
         open={open}
         onOpenChange={setHealixPanelOpen}
