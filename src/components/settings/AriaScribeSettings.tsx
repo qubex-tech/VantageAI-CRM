@@ -72,7 +72,7 @@ export function AriaScribeSettings({ practiceId }: AriaScribeSettingsProps) {
         <CardTitle>Aria — Scribe Agent</CardTitle>
         <CardDescription>
           Ambient and dictation visit notes with clinician review, then draft writeback to the EHR.
-          When enabled, the Aria tab appears in the mobile app for this practice.
+          When enabled, Aria appears in the web app and the mobile app for this practice.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -82,7 +82,7 @@ export function AriaScribeSettings({ practiceId }: AriaScribeSettingsProps) {
               Enable Aria
             </Label>
             <p className="text-xs text-vantage-stone">
-              Off by default. Mobile capture and scribe APIs stay unavailable until enabled.
+              Off by default. Web and mobile capture stay unavailable until enabled.
             </p>
           </div>
           <Switch

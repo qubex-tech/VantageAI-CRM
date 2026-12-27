@@ -4,19 +4,25 @@ import { createContext, useContext, type ReactNode } from 'react'
 
 type AppUserContextValue = {
   practiceName: string | null
+  ariaScribeEnabled: boolean
 }
 
-const AppUserContext = createContext<AppUserContextValue>({ practiceName: null })
+const AppUserContext = createContext<AppUserContextValue>({
+  practiceName: null,
+  ariaScribeEnabled: false,
+})
 
 export function AppUserProvider({
   practiceName,
+  ariaScribeEnabled = false,
   children,
 }: {
   practiceName: string | null
+  ariaScribeEnabled?: boolean
   children: ReactNode
 }) {
   return (
-    <AppUserContext.Provider value={{ practiceName }}>{children}</AppUserContext.Provider>
+    <AppUserContext.Provider value={{ practiceName, ariaScribeEnabled }}>{children}</AppUserContext.Provider>
   )
 }
 

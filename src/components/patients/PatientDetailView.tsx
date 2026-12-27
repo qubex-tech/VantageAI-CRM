@@ -71,6 +71,7 @@ import {
 import { EditPatientForm } from './EditPatientForm'
 import { PatientTasks } from '@/components/tasks/PatientTasks'
 import { PatientDocumentationTab } from './PatientDocumentationTab'
+import { AriaPatientActions } from '@/components/aria/AriaPatientActions'
 import { cn } from '@/lib/utils'
 import { useSidebar } from '@/components/layout/SidebarProvider'
 
@@ -688,6 +689,8 @@ export function PatientDetailView({ patient, users = [], currentUserId = '' }: P
             <div className="h-8 w-8 rounded-full bg-gray-300 ml-2 hidden md:flex"></div>
           </div>
         </div>
+
+        <AriaPatientActions patientId={patient.id} patientName={getDisplayName()} />
 
         {portalInviteState.status !== 'idle' && portalInviteState.message && (
           <div

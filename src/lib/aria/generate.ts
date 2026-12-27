@@ -206,9 +206,13 @@ export async function transcribeAriaAudio(params: {
     ? 'wav'
     : params.mimeType.includes('webm')
       ? 'webm'
-      : params.mimeType.includes('mpeg') || params.mimeType.includes('mp3')
-        ? 'mp3'
-        : 'm4a'
+      : params.mimeType.includes('ogg')
+        ? 'ogg'
+        : params.mimeType.includes('mpeg') || params.mimeType.includes('mp3')
+          ? 'mp3'
+          : params.mimeType.includes('mp4')
+            ? 'mp4'
+            : 'm4a'
 
   const file = await toFile(params.audio, params.filename ?? `aria.${ext}`, {
     type: params.mimeType || `audio/${ext}`,

@@ -21,6 +21,7 @@ function formatScreenTitle(pathname: string): string {
     forms: 'Forms',
     marketing: 'Marketing',
     calls: 'Calls',
+    aria: 'Aria',
     settings: 'Settings',
     workflows: 'Workflow Automations',
     automations: 'Workflows',

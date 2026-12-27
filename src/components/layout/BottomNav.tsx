@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useState, useEffect, useRef } from 'react'
 import { setHealixPanelOpen, useHealixPanelOpen } from '@/components/healix/HealixButton'
 import { HealixAvatar } from '@/components/healix/HealixAvatar'
+import { useAppUser } from '@/components/layout/AppUserProvider'
 
 const primaryNavItems = [
   { href: '/dashboard', label: 'Home', icon: Home },
@@ -21,6 +22,7 @@ const moreNavItems = [
   { href: '/forms', label: 'Forms' },
   { href: '/marketing', label: 'Marketing' },
   { href: '/calls', label: 'Calls' },
+  { href: '/aria', label: 'Aria' },
   { href: '/analytics', label: 'Analytics' },
   { href: '/workflows/automations', label: 'Workflows' },
   { href: '/settings', label: 'Settings' },
@@ -31,6 +33,7 @@ export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const healixOpen = useHealixPanelOpen()
+  const { ariaScribeEnabled } = useAppUser()
 
   useEffect(() => {
     setMoreOpen(false)
@@ -66,7 +69,7 @@ export function BottomNav() {
             className="absolute bottom-full left-0 right-0 bg-white border-t border-vantage-border shadow-lg rounded-t-2xl px-4 py-3 animate-in slide-in-from-bottom-2 duration-200"
           >
             <div className="grid grid-cols-3 gap-2">
-              {moreNavItems.map((item) => {
+              {moreNavItems.filter((item) => item.href !== '/aria' || ariaScribeEnabled).map((item) => {
                 const isActive = pathname.startsWith(item.href)
                 return (
                   <Link

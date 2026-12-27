@@ -8,8 +8,9 @@ import { serializeScribeSession } from '@/lib/aria/serialize'
 export const dynamic = 'force-dynamic'
 
 const createSchema = z.object({
-  patientId: z.string().uuid(),
-  appointmentId: z.string().uuid().optional().nullable(),
+  // Patient and appointment ids are opaque strings. Seeded and imported charts are not always UUIDs.
+  patientId: z.string().min(1),
+  appointmentId: z.string().min(1).optional().nullable(),
   mode: z.enum(['ambient', 'dictation', 'hybrid']).default('hybrid'),
   consent: z.literal(true),
 })
@@ -135,8 +136,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ session: serializeScribeSession(session) }, { status: 201 })
   } catch (err: unknown) {
-    if (err instanceof Error && err.name === 'ZodError') {
-      return NextResponse.json({ error: 'Validation error', details: err }, { status: 400 })
+    if (err instanceof z.ZodError) {
+      const issue = err.issues[0]
+      const message = issue ? `${issue.path.join('.') || 'request'}: ${issue.message}` : 'Validation error'
+      return NextResponse.json({ error: message, details: err.flatten() }, { status: 400 })
     }
     const message = err instanceof Error ? err.message : 'Internal server error'
     if (message === 'Unauthorized') {

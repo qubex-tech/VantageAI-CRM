@@ -21,7 +21,8 @@ import {
   BarChart3,
   Inbox,
   BookOpen,
-  List
+  List,
+  Mic
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useEffect, useRef, useState } from 'react'
@@ -43,6 +44,7 @@ const navItems = [
   { href: '/forms', label: 'Forms', icon: FileText },
   { href: '/marketing', label: 'Marketing', icon: Megaphone },
   { href: '/calls', label: 'Calls', icon: Phone },
+  { href: '/aria', label: 'Aria', icon: Mic },
   { href: '/workflows/automations', label: 'Workflow Automations', icon: Zap },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
@@ -50,7 +52,7 @@ const navItems = [
 export function Sidebar() {
   const pathname = usePathname()
   const { isOpen, setIsOpen, isCollapsed, setIsCollapsed, isPreVisitFocus } = useSidebar()
-  const { practiceName } = useAppUser()
+  const { practiceName, ariaScribeEnabled } = useAppUser()
   const [inboxUnread, setInboxUnread] = useState(0)
   const lastUnreadRef = useRef(0)
 
@@ -244,7 +246,7 @@ export function Sidebar() {
 
           {/* Navigation */}
           <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-            {navItems.map((item) => {
+            {navItems.filter((item) => item.href !== '/aria' || ariaScribeEnabled).map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
               
