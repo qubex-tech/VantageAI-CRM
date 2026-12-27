@@ -17,12 +17,12 @@ const primaryNavItems = [
 ]
 
 const moreNavItems = [
+  { href: '/aria', label: 'Aria' },
   { href: '/lists', label: 'Lists' },
   { href: '/tasks', label: 'Tasks', icon: CheckSquare },
   { href: '/forms', label: 'Forms' },
   { href: '/marketing', label: 'Marketing' },
   { href: '/calls', label: 'Calls' },
-  { href: '/aria', label: 'Aria' },
   { href: '/analytics', label: 'Analytics' },
   { href: '/workflows/automations', label: 'Workflows' },
   { href: '/settings', label: 'Settings' },

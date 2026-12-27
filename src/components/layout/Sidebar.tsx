@@ -33,6 +33,7 @@ import Image from 'next/image'
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
+  { href: '/aria', label: 'Aria', icon: Mic },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/patients', label: 'Patients', icon: Users },
   { href: '/lists', label: 'Lists', icon: List },
@@ -44,7 +45,6 @@ const navItems = [
   { href: '/forms', label: 'Forms', icon: FileText },
   { href: '/marketing', label: 'Marketing', icon: Megaphone },
   { href: '/calls', label: 'Calls', icon: Phone },
-  { href: '/aria', label: 'Aria', icon: Mic },
   { href: '/workflows/automations', label: 'Workflow Automations', icon: Zap },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
