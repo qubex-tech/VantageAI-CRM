@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AriaConsentDialog } from '@/components/aria/AriaConsentDialog'
 import { createAriaSession, fetchAriaFeatures, searchAriaPatients } from '@/lib/aria/web-client'
+import { formatPatientPhone } from '@/lib/patient-search'
 
 type PatientHit = { id: string; name: string; primaryPhone: string | null }
 
@@ -81,37 +82,47 @@ export function AriaDictationPicker() {
 
       <Input
         className="mt-4"
-        placeholder="Search patients"
+        type="search"
+        placeholder="Search by name, phone, or email"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         autoFocus
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="search"
       />
 
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
       {searching ? <p className="mt-3 text-sm text-vantage-stone">Searching…</p> : null}
 
-      <div className="mt-4 overflow-hidden rounded-[12px] border border-vantage-border bg-white">
+      <div className="mt-4 max-h-[min(28rem,55dvh)] w-full min-w-0 overflow-y-auto overflow-x-hidden rounded-[12px] border border-vantage-border bg-white">
         {query.trim().length < 2 ? (
           <p className="px-4 py-6 text-sm text-vantage-stone">Type at least 2 characters to search.</p>
         ) : results.length === 0 && !searching ? (
           <p className="px-4 py-6 text-sm text-vantage-stone">No patients found.</p>
         ) : (
-          results.map((patient) => (
-            <button
-              key={patient.id}
-              type="button"
-              className="flex w-full items-center justify-between border-b border-vantage-border px-4 py-3 text-left last:border-b-0 hover:bg-vantage-surface"
-              onClick={() => setPending(patient)}
-            >
-              <span>
-                <span className="block font-medium text-vantage-ink">{patient.name}</span>
-                {patient.primaryPhone ? (
-                  <span className="block text-sm text-vantage-stone">{patient.primaryPhone}</span>
-                ) : null}
-              </span>
-              <span className="text-sm text-vantage-forest">Select</span>
-            </button>
-          ))
+          results.map((patient) => {
+            const phone = formatPatientPhone(patient.primaryPhone)
+            return (
+              <button
+                key={patient.id}
+                type="button"
+                className="flex w-full min-w-0 items-center gap-3 border-b border-vantage-border px-4 py-3 text-left last:border-b-0 hover:bg-vantage-surface"
+                onClick={() => setPending(patient)}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-vantage-ink">{patient.name}</span>
+                  {phone ? (
+                    <span className="block truncate text-sm text-vantage-stone">{phone}</span>
+                  ) : (
+                    <span className="block text-sm text-vantage-stone">No phone on file</span>
+                  )}
+                </span>
+                <span className="shrink-0 text-sm font-medium text-vantage-forest">Select</span>
+              </button>
+            )
+          })
         )}
       </div>
 

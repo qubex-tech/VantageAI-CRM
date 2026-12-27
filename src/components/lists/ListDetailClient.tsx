@@ -30,6 +30,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { LIST_CSV_HEADERS } from '@/lib/lists/constants'
+import { formatPatientPhone } from '@/lib/patient-search'
 
 type MemberRow = {
   id: string
@@ -509,7 +510,7 @@ export function ListDetailClient({
                         <div className="font-medium text-gray-900">{selectedPatient.name}</div>
                         <div className="text-xs text-gray-500">
                           {[
-                            selectedPatient.primaryPhone || selectedPatient.phone,
+                            formatPatientPhone(selectedPatient.primaryPhone || selectedPatient.phone),
                             selectedPatient.email,
                           ]
                             .filter(Boolean)
@@ -530,33 +531,40 @@ export function ListDetailClient({
                       <Label htmlFor="patient-search">Search patients</Label>
                       <Input
                         id="patient-search"
+                        type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Name, email, or phone…"
                         autoFocus
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        enterKeyHint="search"
                       />
                       {searching && <p className="text-xs text-gray-400">Searching…</p>}
                       {searchResults.length > 0 && (
-                        <div className="max-h-48 overflow-y-auto rounded-md border border-gray-200">
-                          {searchResults.map((patient) => (
-                            <button
-                              key={patient.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedPatient(patient)
-                                setSearchQuery('')
-                                setSearchResults([])
-                              }}
-                              className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-50"
-                            >
-                              <span className="font-medium text-gray-900">{patient.name}</span>
-                              <span className="ml-3 truncate text-xs text-gray-400">
-                                {[patient.primaryPhone || patient.phone, patient.email]
-                                  .filter(Boolean)
-                                  .join(' · ') || 'No contact info'}
-                              </span>
-                            </button>
-                          ))}
+                        <div className="max-h-48 min-w-0 overflow-y-auto overflow-x-hidden rounded-md border border-gray-200">
+                          {searchResults.map((patient) => {
+                            const contact =
+                              [formatPatientPhone(patient.primaryPhone || patient.phone), patient.email]
+                                .filter(Boolean)
+                                .join(' · ') || 'No contact info'
+                            return (
+                              <button
+                                key={patient.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedPatient(patient)
+                                  setSearchQuery('')
+                                  setSearchResults([])
+                                }}
+                                className="flex w-full min-w-0 flex-col items-start gap-0.5 px-3 py-2 text-left text-sm hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                              >
+                                <span className="min-w-0 max-w-full truncate font-medium text-gray-900">{patient.name}</span>
+                                <span className="min-w-0 max-w-full truncate text-xs text-gray-400 sm:max-w-[55%]">{contact}</span>
+                              </button>
+                            )
+                          })}
                         </div>
                       )}
                       {searchQuery.trim() && !searching && searchResults.length === 0 && (

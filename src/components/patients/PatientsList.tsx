@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { format } from 'date-fns'
 import { calculateAgeFromDateOnly } from '@/lib/date'
 import { formatPatientDisplayName } from '@/lib/patient-name'
+import { formatPatientPhone, patientMatchesSearch } from '@/lib/patient-search'
 import { PatientFilters, FilterRule } from './PatientFilters'
 import { Phone, Mail, Calendar, Heart, User, CheckCircle2 } from 'lucide-react'
 
@@ -122,16 +123,8 @@ export function PatientsList({ initialPatients }: PatientsListProps) {
 
   const filteredPatients = patients.filter((patient) => {
     // Basic search filter
-    if (search) {
-      const searchLower = search.toLowerCase()
-      const phoneNumber = patient.primaryPhone || patient.phone || ''
-      const displayName = formatPatientDisplayName(patient)
-      const matchesSearch =
-        displayName.toLowerCase().includes(searchLower) ||
-        (patient.name || '').toLowerCase().includes(searchLower) ||
-        phoneNumber.includes(search) ||
-        (patient.email && patient.email.toLowerCase().includes(searchLower))
-      if (!matchesSearch) return false
+    if (search && !patientMatchesSearch(patient, search)) {
+      return false
     }
 
     // Advanced filters
@@ -285,8 +278,8 @@ export function PatientsList({ initialPatients }: PatientsListProps) {
       />
 
       {/* Filter and Sort Controls */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
@@ -326,7 +319,36 @@ export function PatientsList({ initialPatients }: PatientsListProps) {
           <p className="text-gray-500">No patients found</p>
         </div>
       ) : (
-        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+        <>
+        <div className="divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white md:hidden">
+          {filteredPatients.map((patient) => {
+            const displayName = formatPatientDisplayName(patient)
+            const phone = formatPatientPhone(patient.primaryPhone || patient.phone)
+            const nextAppointment = getNextAppointment(patient)
+            return (
+              <Link
+                key={patient.id}
+                href={`/patients/${patient.id}`}
+                className="flex min-w-0 items-start gap-3 px-4 py-3 hover:bg-gray-50"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-sm font-medium text-white">
+                  {getInitials(displayName)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium text-gray-900">{displayName}</div>
+                  <div className="truncate text-sm text-gray-600">{phone || 'No phone on file'}</div>
+                  {patient.email ? <div className="truncate text-xs text-gray-500">{patient.email}</div> : null}
+                  <div className="mt-1 text-xs text-gray-500">
+                    {nextAppointment
+                      ? `Next visit ${format(new Date(nextAppointment.startTime), 'MMM d, yyyy')}`
+                      : 'No upcoming visit'}
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+        <div className="hidden rounded-lg border border-gray-200 bg-white overflow-hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-200">
@@ -427,7 +449,7 @@ export function PatientsList({ initialPatients }: PatientsListProps) {
                           href={`/patients/${patient.id}`}
                           className="block text-sm text-gray-900 hover:text-gray-700"
                         >
-                          {patient.primaryPhone || patient.phone || (
+                          {formatPatientPhone(patient.primaryPhone || patient.phone) || (
                             <span className="text-gray-400">—</span>
                           )}
                         </Link>
@@ -500,6 +522,7 @@ export function PatientsList({ initialPatients }: PatientsListProps) {
             </table>
           </div>
         </div>
+        </>
       )}
     </div>
   )

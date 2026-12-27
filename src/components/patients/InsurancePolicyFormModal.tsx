@@ -371,9 +371,9 @@ export function InsurancePolicyFormModal({
                             setPayerHits([])
                           }}
                         >
-                          <span>
-                            <span className="font-medium text-gray-900">{hit.name}</span>
-                            <span className="ml-2 text-gray-500">{hit.payerId}</span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium text-gray-900">{hit.name}</span>
+                            <span className="block truncate text-gray-500">{hit.payerId}</span>
                           </span>
                           {hit.eligibilitySupport && (
                             <span className="shrink-0 text-xs text-gray-400">

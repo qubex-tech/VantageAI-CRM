@@ -201,14 +201,14 @@ export function PatientFilters({
           }
         }} className="flex-1">
           <TabsList className="w-full justify-start h-auto p-0.5 bg-gray-100 gap-0.5">
-            <TabsTrigger value="default" className="data-[state=active]:bg-white">
+            <TabsTrigger value="default" className="data-[state=active]:bg-white data-[state=active]:text-vantage-ink">
               All Patients
             </TabsTrigger>
             {savedFilters.map((savedFilter) => (
               <TabsTrigger
                 key={savedFilter.id}
                 value={savedFilter.id}
-                className="data-[state=active]:bg-white relative group pr-1"
+                className="data-[state=active]:bg-white data-[state=active]:text-vantage-ink relative group pr-1"
               >
                 {savedFilter.name}
                 <button
@@ -272,10 +272,15 @@ export function PatientFilters({
       {/* Search Bar */}
       <div className="relative">
         <Input
+          type="search"
           placeholder="Search patients by name, phone, or email..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           className="pl-10"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
         />
         <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
       </div>

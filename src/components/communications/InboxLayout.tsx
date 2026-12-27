@@ -270,7 +270,9 @@ export function InboxLayout({ initialConversationId }: { initialConversationId?:
   }, [conversations, selectedIndex])
 
   useEffect(() => {
-    setHealixPanelOpen(true)
+    // On a phone the Healix panel covers the inbox, including new-message patient search.
+    const desktop = window.matchMedia('(min-width: 768px)').matches
+    if (desktop) setHealixPanelOpen(true)
     return () => {
       setHealixPanelOpen(false)
     }

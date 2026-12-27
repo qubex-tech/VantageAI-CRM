@@ -8,6 +8,7 @@ import { emitEvent } from '@/lib/outbox'
 import { syncPatientCreateToEhr } from '@/lib/integrations/ehr/patientUpdate'
 import { createOpenDentalPatientFromCrm } from '@/lib/integrations/opendental/patientWriteback'
 import { normalizeDateOnly, parseDateOnlyString } from '@/lib/date'
+import { patientSearchOrderBy, patientSearchWhere } from '@/lib/patient-search-query'
 
 export async function GET(req: NextRequest) {
   try {
@@ -24,24 +25,16 @@ export async function GET(req: NextRequest) {
     const searchParams = req.nextUrl.searchParams
     const search = searchParams.get('search') || ''
     const limit = parseInt(searchParams.get('limit') || '50')
+    const searchWhere = await patientSearchWhere(practiceId, search)
 
     const patients = await prisma.patient.findMany({
       where: {
         practiceId: practiceId,
         deletedAt: null,
-        OR: search
-          ? [
-              { name: { contains: search, mode: 'insensitive' as const } },
-              { firstName: { contains: search, mode: 'insensitive' as const } },
-              { lastName: { contains: search, mode: 'insensitive' as const } },
-              { phone: { contains: search } },
-              { primaryPhone: { contains: search } },
-              { email: { contains: search, mode: 'insensitive' as const } },
-            ]
-          : undefined,
+        ...(searchWhere ? { AND: [searchWhere] } : {}),
       },
       take: limit,
-      orderBy: { createdAt: 'desc' },
+      orderBy: patientSearchOrderBy(search),
       include: {
         tags: true,
         _count: {
