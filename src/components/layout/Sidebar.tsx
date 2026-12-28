@@ -22,7 +22,8 @@ import {
   Inbox,
   BookOpen,
   List,
-  Mic
+  Mic,
+  Scale
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useEffect, useRef, useState } from 'react'
@@ -34,6 +35,7 @@ import Image from 'next/image'
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/aria', label: 'Aria', icon: Mic },
+  { href: '/immigration', label: 'Rehearsal', icon: Scale },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/patients', label: 'Patients', icon: Users },
   { href: '/lists', label: 'Lists', icon: List },
@@ -52,7 +54,7 @@ const navItems = [
 export function Sidebar() {
   const pathname = usePathname()
   const { isOpen, setIsOpen, isCollapsed, setIsCollapsed, isPreVisitFocus } = useSidebar()
-  const { practiceName, ariaScribeEnabled } = useAppUser()
+  const { practiceName, ariaScribeEnabled, immigrationRehearsalEnabled } = useAppUser()
   const [inboxUnread, setInboxUnread] = useState(0)
   const lastUnreadRef = useRef(0)
 
@@ -246,7 +248,13 @@ export function Sidebar() {
 
           {/* Navigation */}
           <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-            {navItems.filter((item) => item.href !== '/aria' || ariaScribeEnabled).map((item) => {
+            {navItems
+              .filter((item) => {
+                if (item.href === '/aria') return ariaScribeEnabled
+                if (item.href === '/immigration') return immigrationRehearsalEnabled
+                return true
+              })
+              .map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
               

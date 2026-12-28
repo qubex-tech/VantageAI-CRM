@@ -27,6 +27,7 @@ import { EligibilityDisplayFieldsSettings } from './EligibilityDisplayFieldsSett
 import { StediSettings } from './StediSettings'
 import { PreChartTemplateSettings } from './PreChartTemplateSettings'
 import { AriaScribeSettings } from './AriaScribeSettings'
+import { ImmigrationRehearsalSettings } from './ImmigrationRehearsalSettings'
 import { PebbleIndexSettings } from './PebbleIndexSettings'
 
 interface Practice {
@@ -329,6 +330,7 @@ export function PracticeAPIConfiguration() {
               <TabsContent value="ai-configuration" className="mt-6 space-y-6">
                 <OutboundAgentsSettings practiceId={selectedPracticeId} />
                 <AriaScribeSettings practiceId={selectedPracticeId} />
+                <ImmigrationRehearsalSettings practiceId={selectedPracticeId} />
                 <PebbleIndexSettings practiceId={selectedPracticeId} />
                 <PreChartTemplateSettings practiceId={selectedPracticeId} />
               </TabsContent>
