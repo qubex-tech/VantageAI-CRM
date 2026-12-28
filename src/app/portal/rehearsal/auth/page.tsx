@@ -14,7 +14,7 @@ function RehearsalAuthInner() {
   const [step, setStep] = useState<'request' | 'verify'>('request')
   const [fullName, setFullName] = useState(partyHint)
   const [otp, setOtp] = useState('')
-  const [demoOtp, setDemoOtp] = useState<string | null>(null)
+  const [deliveryHint, setDeliveryHint] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -30,7 +30,7 @@ function RehearsalAuthInner() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to send code')
-      if (data.otp) setDemoOtp(data.otp)
+      setDeliveryHint(data.message || 'A code was sent to the email or phone on file.')
       setStep('verify')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send code')
@@ -63,7 +63,7 @@ function RehearsalAuthInner() {
     <div className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
       <h1 className="text-xl font-semibold">Client sign-in</h1>
       <p className="mt-1 text-sm text-slate-600">
-        Firm invite required. Confirm your name, then enter the one-time code.
+        Firm invite required. Confirm your name. We will send a code to the email or phone on file.
       </p>
 
       {step === 'request' ? (
@@ -85,9 +85,9 @@ function RehearsalAuthInner() {
         </form>
       ) : (
         <form onSubmit={verify} className="mt-6 space-y-4">
-          {demoOtp ? (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              Demo OTP: <strong className="font-mono">{demoOtp}</strong>
+          {deliveryHint ? (
+            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+              {deliveryHint}
             </p>
           ) : null}
           <div className="space-y-2">

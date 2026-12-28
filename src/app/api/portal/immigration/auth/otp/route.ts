@@ -3,8 +3,12 @@ import { z } from 'zod'
 import { cookies } from 'next/headers'
 import { prisma } from '@/lib/db'
 import {
+  chooseOtpChannel,
   createOtpCode,
   getImmInviteCookieName,
+  maskEmail,
+  resolveImmPartyContact,
+  sendImmRehearsalOtp,
 } from '@/lib/immigration'
 
 const schema = z.object({
@@ -42,6 +46,37 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Too many attempts' }, { status: 429 })
     }
 
+    const contact = await resolveImmPartyContact({
+      practiceId: account.practiceId,
+      fullName: account.party.fullName,
+      email: account.party.email,
+      phone: account.party.phone,
+    })
+    const destination = chooseOtpChannel(contact)
+    if (!destination) {
+      return NextResponse.json(
+        {
+          error:
+            'No email or phone is on file for this client. Ask your firm to add contact details in the CRM or on the matter.',
+        },
+        { status: 400 }
+      )
+    }
+
+    // Persist CRM contact onto the party when the matter record was missing it.
+    if (
+      (contact.source === 'crm' || contact.source === 'mixed') &&
+      ((contact.email && !account.party.email) || (contact.phone && !account.party.phone))
+    ) {
+      await prisma.immParty.update({
+        where: { id: account.partyId },
+        data: {
+          ...(contact.email && !account.party.email ? { email: contact.email } : {}),
+          ...(contact.phone && !account.party.phone ? { phone: contact.phone } : {}),
+        },
+      })
+    }
+
     const otp = createOtpCode()
     await prisma.immClientAccount.update({
       where: { id: account.id },
@@ -52,17 +87,49 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // Dev / demo: return OTP in response when no SMS provider is wired for immigration
-    const exposeOtp =
-      process.env.NODE_ENV !== 'production' ||
-      process.env.IMM_REHEARSAL_EXPOSE_OTP === 'true'
+    const sent = await sendImmRehearsalOtp({
+      practiceId: account.practiceId,
+      channel: destination.channel,
+      recipient: destination.recipient,
+      code: otp,
+    })
+
+    // If SMS fails and an email is on file, fall back to email.
+    let channel = destination.channel
+    let masked = destination.masked
+    let delivered = sent
+    if (!sent && destination.channel === 'sms' && contact.email) {
+      delivered = await sendImmRehearsalOtp({
+        practiceId: account.practiceId,
+        channel: 'email',
+        recipient: contact.email,
+        code: otp,
+      })
+      if (delivered) {
+        channel = 'email'
+        masked = maskEmail(contact.email)
+      }
+    }
+
+    if (!delivered) {
+      await prisma.immClientAccount.update({
+        where: { id: account.id },
+        data: { otpCode: null, otpExpiresAt: null },
+      })
+      return NextResponse.json(
+        { error: 'Could not send the login code. Ask your firm to check email/SMS setup.' },
+        { status: 502 }
+      )
+    }
 
     return NextResponse.json({
       ok: true,
-      ...(exposeOtp ? { otp, demo: true } : {}),
-      message: exposeOtp
-        ? 'Demo OTP issued (immigration rehearsal).'
-        : 'If this invite is valid, a code was sent.',
+      channel,
+      destination: masked,
+      message:
+        channel === 'sms'
+          ? `A code was sent by text to ${masked}.`
+          : `A code was sent by email to ${masked}.`,
     })
   } catch (error) {
     if (error instanceof Error && error.name === 'ZodError') {
