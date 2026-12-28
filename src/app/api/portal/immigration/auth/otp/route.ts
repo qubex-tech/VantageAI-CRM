@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { cookies } from 'next/headers'
 import { prisma } from '@/lib/db'
+import { getActiveSmsProvider } from '@/lib/sms'
 import {
   chooseOtpChannel,
   createOtpCode,
@@ -52,7 +53,17 @@ export async function POST(req: NextRequest) {
       email: account.party.email,
       phone: account.party.phone,
     })
-    const destination = chooseOtpChannel(contact)
+    let destination = chooseOtpChannel(contact)
+    if (destination?.channel === 'sms' && contact.email) {
+      const smsProvider = await getActiveSmsProvider(account.practiceId)
+      if (!smsProvider) {
+        destination = {
+          channel: 'email',
+          recipient: contact.email,
+          masked: maskEmail(contact.email),
+        }
+      }
+    }
     if (!destination) {
       return NextResponse.json(
         {
@@ -97,17 +108,26 @@ export async function POST(req: NextRequest) {
     // If SMS fails and an email is on file, fall back to email.
     let channel = destination.channel
     let masked = destination.masked
-    let delivered = sent
-    if (!sent && destination.channel === 'sms' && contact.email) {
-      delivered = await sendImmRehearsalOtp({
+    let delivered = sent.ok
+    if (!sent.ok) {
+      console.error('Immigration rehearsal OTP primary send failed', {
+        channel: destination.channel,
+        error: sent.error,
+      })
+    }
+    if (!sent.ok && destination.channel === 'sms' && contact.email) {
+      const emailSend = await sendImmRehearsalOtp({
         practiceId: account.practiceId,
         channel: 'email',
         recipient: contact.email,
         code: otp,
       })
-      if (delivered) {
+      if (emailSend.ok) {
+        delivered = true
         channel = 'email'
         masked = maskEmail(contact.email)
+      } else {
+        console.error('Immigration rehearsal OTP email fallback failed', emailSend.error)
       }
     }
 
@@ -116,10 +136,11 @@ export async function POST(req: NextRequest) {
         where: { id: account.id },
         data: { otpCode: null, otpExpiresAt: null },
       })
-      return NextResponse.json(
-        { error: 'Could not send the login code. Ask your firm to check email/SMS setup.' },
-        { status: 502 }
-      )
+      const error =
+        destination.channel === 'sms' && !contact.email
+          ? 'Could not send a text to the phone on file. Ask your firm to check SMS setup or add an email.'
+          : 'Could not send the login code by text or email. Ask your firm to check email/SMS setup.'
+      return NextResponse.json({ error }, { status: 502 })
     }
 
     return NextResponse.json({
