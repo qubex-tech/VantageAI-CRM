@@ -12,6 +12,7 @@ type Party = {
   role: string
   fullName: string
   email: string | null
+  phone: string | null
 }
 
 type Session = {
@@ -218,6 +219,7 @@ export function ImmigrationMatterDetail({ matterId }: { matterId: string }) {
                 <li key={p.id}>
                   <span className="capitalize text-vantage-stone">{p.role}:</span> {p.fullName}
                   {p.email ? ` · ${p.email}` : ''}
+                  {p.phone ? ` · ${p.phone}` : ''}
                 </li>
               ))}
             </ul>

@@ -29,6 +29,12 @@ export function ImmigrationCreateMatterDialog({ open, onOpenChange, onCreated }:
   const [spouseName, setSpouseName] = useState('')
   const [applicantEmail, setApplicantEmail] = useState('')
   const [spouseEmail, setSpouseEmail] = useState('')
+  const [applicantPhone, setApplicantPhone] = useState('')
+  const [spousePhone, setSpousePhone] = useState('')
+  const [crmQuery, setCrmQuery] = useState('')
+  const [crmHits, setCrmHits] = useState<
+    Array<{ id: string; fullName: string; email: string | null; phone: string | null }>
+  >([])
   const [howMet, setHowMet] = useState('')
   const [weddingDate, setWeddingDate] = useState('')
   const [weddingLocation, setWeddingLocation] = useState('')
@@ -41,6 +47,10 @@ export function ImmigrationCreateMatterDialog({ open, onOpenChange, onCreated }:
     setSpouseName('')
     setApplicantEmail('')
     setSpouseEmail('')
+    setApplicantPhone('')
+    setSpousePhone('')
+    setCrmQuery('')
+    setCrmHits([])
     setHowMet('')
     setWeddingDate('')
     setWeddingLocation('')
@@ -58,11 +68,13 @@ export function ImmigrationCreateMatterDialog({ open, onOpenChange, onCreated }:
         role: 'applicant' | 'spouse' | 'petitioner'
         fullName: string
         email: string | null
+        phone: string | null
       }> = [
         {
           role: 'applicant',
           fullName: applicantName.trim(),
           email: applicantEmail.trim() || null,
+          phone: applicantPhone.trim() || null,
         },
       ]
       if (spouseName.trim()) {
@@ -70,6 +82,7 @@ export function ImmigrationCreateMatterDialog({ open, onOpenChange, onCreated }:
           role: 'spouse',
           fullName: spouseName.trim(),
           email: spouseEmail.trim() || null,
+          phone: spousePhone.trim() || null,
         })
       }
 
@@ -126,6 +139,49 @@ export function ImmigrationCreateMatterDialog({ open, onOpenChange, onCreated }:
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
+            <Label htmlFor="imm-crm-search">Fill from CRM patient</Label>
+            <Input
+              id="imm-crm-search"
+              value={crmQuery}
+              onChange={(e) => {
+                const value = e.target.value
+                setCrmQuery(value)
+                if (value.trim().length < 2) {
+                  setCrmHits([])
+                  return
+                }
+                void fetch(`/api/immigration/crm-contacts?search=${encodeURIComponent(value.trim())}`)
+                  .then((res) => res.json())
+                  .then((data) => setCrmHits(data.contacts || []))
+                  .catch(() => setCrmHits([]))
+              }}
+              placeholder="Search CRM by name, email, or phone"
+            />
+            {crmHits.length ? (
+              <ul className="max-h-32 overflow-y-auto rounded-md border border-vantage-border text-sm">
+                {crmHits.map((hit) => (
+                  <li key={hit.id}>
+                    <button
+                      type="button"
+                      className="w-full px-3 py-2 text-left hover:bg-vantage-surface"
+                      onClick={() => {
+                        setApplicantName(hit.fullName)
+                        setApplicantEmail(hit.email || '')
+                        setApplicantPhone(hit.phone || '')
+                        setCrmHits([])
+                        setCrmQuery(hit.fullName)
+                      }}
+                    >
+                      {hit.fullName}
+                      {hit.email ? ` · ${hit.email}` : ''}
+                      {hit.phone ? ` · ${hit.phone}` : ''}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="imm-title">Matter title</Label>
             <Input
               id="imm-title"
@@ -154,6 +210,14 @@ export function ImmigrationCreateMatterDialog({ open, onOpenChange, onCreated }:
               />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="imm-applicant-phone">Applicant phone</Label>
+              <Input
+                id="imm-applicant-phone"
+                value={applicantPhone}
+                onChange={(e) => setApplicantPhone(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="imm-spouse">Spouse full name</Label>
               <Input
                 id="imm-spouse"
@@ -168,6 +232,14 @@ export function ImmigrationCreateMatterDialog({ open, onOpenChange, onCreated }:
                 type="email"
                 value={spouseEmail}
                 onChange={(e) => setSpouseEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="imm-spouse-phone">Spouse phone</Label>
+              <Input
+                id="imm-spouse-phone"
+                value={spousePhone}
+                onChange={(e) => setSpousePhone(e.target.value)}
               />
             </div>
           </div>
