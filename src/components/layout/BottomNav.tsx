@@ -18,6 +18,7 @@ const primaryNavItems = [
 
 const moreNavItems = [
   { href: '/aria', label: 'Aria' },
+  { href: '/immigration', label: 'Rehearsal' },
   { href: '/lists', label: 'Lists' },
   { href: '/tasks', label: 'Tasks', icon: CheckSquare },
   { href: '/forms', label: 'Forms' },
@@ -33,7 +34,7 @@ export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const healixOpen = useHealixPanelOpen()
-  const { ariaScribeEnabled } = useAppUser()
+  const { ariaScribeEnabled, immigrationRehearsalEnabled } = useAppUser()
 
   useEffect(() => {
     setMoreOpen(false)
@@ -69,7 +70,13 @@ export function BottomNav() {
             className="absolute bottom-full left-0 right-0 bg-white border-t border-vantage-border shadow-lg rounded-t-2xl px-4 py-3 animate-in slide-in-from-bottom-2 duration-200"
           >
             <div className="grid grid-cols-3 gap-2">
-              {moreNavItems.filter((item) => item.href !== '/aria' || ariaScribeEnabled).map((item) => {
+              {moreNavItems
+                .filter((item) => {
+                  if (item.href === '/aria') return ariaScribeEnabled
+                  if (item.href === '/immigration') return immigrationRehearsalEnabled
+                  return true
+                })
+                .map((item) => {
                 const isActive = pathname.startsWith(item.href)
                 return (
                   <Link

@@ -104,6 +104,13 @@ model Practice {
   knowledgeBaseFaqs          KnowledgeBaseFaq[]
   preVisitCharts             PreVisitChart[]
   scribeSessions             ScribeSession[]
+  // Immigration Interview Rehearsal (isolated law-firm module)
+  immMatters                 ImmMatter[]
+  immParties                 ImmParty[]
+  immClientAccounts          ImmClientAccount[]
+  immFactSheets              ImmFactSheet[]
+  immRehearsalSessions       ImmRehearsalSession[]
+  immSessionFlags            ImmSessionFlag[]
 
   @@index([slug])
   @@index([portalDomain])
@@ -147,6 +154,9 @@ model User {
   devicePushTokens                 DevicePushToken[]
   scribeSessions                   ScribeSession[]            @relation("ScribeSessionProvider")
   pebbleIntegrations               PebbleIntegration[]        @relation("PebbleIntegrationProvider")
+  immMattersCreated                ImmMatter[]                @relation("ImmMatterCreator")
+  immFactSheetsConfirmed           ImmFactSheet[]             @relation("ImmFactSheetConfirmer")
+  immSessionsReviewed              ImmRehearsalSession[]      @relation("ImmSessionReviewer")
 
   @@index([practiceId])
   @@index([email])
@@ -798,6 +808,10 @@ model RetellIntegration {
   portalChatPublicKey          String? // Optional: Retell *public* key for portal widget (key_...); allows portal without NEXT_PUBLIC_RETELL_PUBLIC_KEY
   portalChatRecaptchaSiteKey   String? // Optional: Google reCAPTCHA v3 site key when Retell public key has bot protection enabled
   insuranceVerificationAgentId String? // Agent ID dedicated to insurance verification outbound calls
+  /// Optional Retell agent for immigration interview rehearsal web calls
+  immigrationRehearsalAgentId  String?
+  /// Optional Retell public key for browser web calls (key_...)
+  immigrationRehearsalPublicKey String?
   curogramEscalationEnabled    Boolean  @default(false) // Opt-in toggle per practice
   curogramEscalationUrl        String? // Practice-specific Curogram AI escalation endpoint
   mcpBaseUrl                   String? // Base MCP endpoint used for outbound tool calls
@@ -965,6 +979,8 @@ model PracticeSettings {
   hoursOfOperation               Json?
   /// When true, Aria (AI scribe agent) is available in mobile + APIs
   ariaScribeEnabled              Boolean  @default(false)
+  /// When true, Immigration Interview Rehearsal appears for this practice
+  immigrationRehearsalEnabled    Boolean  @default(false)
   createdAt                      DateTime @default(now())
   updatedAt                      DateTime @updatedAt
 
@@ -2428,6 +2444,185 @@ model DevicePushToken {
   @@unique([userId, token])
   @@index([userId])
   @@map("device_push_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Immigration Interview Rehearsal (isolated from medical/dental CRM models)
+// ---------------------------------------------------------------------------
+
+/// Immigration matter (case) for firm-supervised interview rehearsal
+model ImmMatter {
+  id               String    @id @default(uuid())
+  practiceId       String
+  title            String
+  /// marriage_adjustment | stokes | naturalization | i751 (playbooks extend later)
+  caseType         String    @default("marriage_adjustment")
+  /// draft | active | ready | closed
+  status           String    @default("draft")
+  interviewDate    DateTime?
+  interviewOffice  String?
+  interviewLanguage String   @default("en")
+  /// standard | probing
+  officerStyle     String    @default("standard")
+  /// Ordered rehearsal plan: [{ playbookId, mode, partyRole }]
+  assignedSequence Json?
+  notes            String?
+  createdByUserId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  practice   Practice           @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  createdBy  User?              @relation("ImmMatterCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  parties    ImmParty[]
+  factSheet  ImmFactSheet?
+  sessions   ImmRehearsalSession[]
+
+  @@index([practiceId])
+  @@index([practiceId, status])
+  @@index([practiceId, caseType])
+  @@map("imm_matters")
+}
+
+/// Party on an immigration matter (applicant, spouse, petitioner)
+model ImmParty {
+  id                 String   @id @default(uuid())
+  practiceId         String
+  matterId           String
+  /// applicant | spouse | petitioner
+  role               String
+  fullName           String
+  email              String?
+  phone              String?
+  preferredLanguage  String   @default("en")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  practice Practice            @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  matter   ImmMatter           @relation(fields: [matterId], references: [id], onDelete: Cascade)
+  account  ImmClientAccount?
+  sessions ImmRehearsalSession[]
+
+  @@index([practiceId])
+  @@index([matterId])
+  @@index([practiceId, email])
+  @@map("imm_parties")
+}
+
+/// Portal identity for a represented immigration client (invite + OTP)
+model ImmClientAccount {
+  id                   String    @id @default(uuid())
+  practiceId           String
+  partyId              String    @unique
+  otpCode              String?
+  otpExpiresAt         DateTime?
+  otpAttempts          Int       @default(0)
+  inviteToken          String?   @unique
+  inviteTokenExpiresAt DateTime?
+  lastLoginAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  practice Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  party    ImmParty @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@index([practiceId])
+  @@index([inviteToken])
+  @@map("imm_client_accounts")
+}
+
+/// Staff-confirmed fact sheet grounding all rehearsals for a matter
+model ImmFactSheet {
+  id                String    @id @default(uuid())
+  practiceId        String
+  matterId          String    @unique
+  /// Structured facts (names, dates, addresses, work/travel, relationship, eligibility)
+  data              Json
+  confirmedAt       DateTime?
+  confirmedByUserId String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  practice    Practice  @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  matter      ImmMatter @relation(fields: [matterId], references: [id], onDelete: Cascade)
+  confirmedBy User?     @relation("ImmFactSheetConfirmer", fields: [confirmedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([practiceId])
+  @@map("imm_fact_sheets")
+}
+
+/// One rehearsal attempt (practice or exam) for a party
+model ImmRehearsalSession {
+  id               String    @id @default(uuid())
+  practiceId       String
+  matterId         String
+  partyId          String
+  /// marriage_i485 | stokes_solo (naturalization_n400 / i751 later)
+  playbookId       String
+  /// practice | exam
+  mode             String
+  /// scheduled | consent_pending | in_progress | completed | cancelled
+  status           String    @default("scheduled")
+  attemptNumber    Int       @default(1)
+  officerStyle     String    @default("standard")
+  consentAt        DateTime?
+  consentIp        String?
+  startedAt        DateTime?
+  endedAt          DateTime?
+  /// mock | retell
+  voiceProvider    String    @default("mock")
+  retellCallId     String?
+  recordingUrl     String?
+  transcript       String?
+  /// Timestamped turns [{ speaker, text, atMs, meta? }]
+  transcriptJson   Json?
+  /// Process/delivery coaching visible to the client (never legal advice)
+  clientFeedback   Json?
+  /// Full attorney rubric, mismatches, Stokes compare payload
+  attorneyReview   Json?
+  /// Engine cursor / playbook progress for in-progress sessions
+  engineState      Json?
+  /// assign_another | mark_ready | schedule_live_prep
+  disposition      String?
+  reviewedByUserId String?
+  reviewedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  practice   Practice         @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  matter     ImmMatter        @relation(fields: [matterId], references: [id], onDelete: Cascade)
+  party      ImmParty         @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  reviewedBy User?            @relation("ImmSessionReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  flags      ImmSessionFlag[]
+
+  @@unique([practiceId, retellCallId])
+  @@index([practiceId])
+  @@index([matterId])
+  @@index([partyId])
+  @@index([practiceId, status])
+  @@map("imm_rehearsal_sessions")
+}
+
+/// Explicit attorney-review flags (adverse facts, legal-advice asks, etc.)
+model ImmSessionFlag {
+  id         String   @id @default(uuid())
+  practiceId String
+  sessionId  String
+  /// adverse_fact | legal_advice_request | inconsistency | unanswered | guardrail
+  type       String
+  severity   String   @default("high") // high | medium | low
+  message    String
+  turnIndex  Int?
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  practice Practice            @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  session  ImmRehearsalSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([practiceId])
+  @@index([sessionId])
+  @@index([sessionId, resolved])
+  @@map("imm_session_flags")
 }
 
 /// Inbound marketing leads captured by the getvantage.tech "Contact / Get Started" form.

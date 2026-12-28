@@ -1,4 +1,5 @@
 import { ReactNode } from 'react'
+import { headers } from 'next/headers'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
 import { RetellChatWidgetWrapper } from '@/components/portal/RetellChatWidgetWrapper'
 
@@ -7,21 +8,30 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Portal Layout
- * Separate layout for patient portal with sidebar navigation
+ * Medical patient portal chrome by default; immigration rehearsal uses its own shell
+ * (see /portal/rehearsal/layout.tsx) and skips medical sidebar/chat.
  */
-export default function PortalLayout({
+export default async function PortalLayout({
   children,
 }: {
   children: ReactNode
 }) {
+  const headerStore = await headers()
+  const pathname =
+    headerStore.get('x-pathname') ||
+    headerStore.get('x-invoke-path') ||
+    headerStore.get('x-matched-path') ||
+    ''
+  const isRehearsal = pathname.startsWith('/portal/rehearsal')
+
+  if (isRehearsal) {
+    return <>{children}</>
+  }
+
   return (
     <div className="min-h-screen bg-vantage-cream">
       <PortalSidebar />
-      {/* Main content area with sidebar spacing */}
-      <div className="md:ml-64 pt-14 md:pt-0">
-        {children}
-      </div>
-      {/* Retell Chat Widget - appears on all portal pages */}
+      <div className="md:ml-64 pt-14 md:pt-0">{children}</div>
       <RetellChatWidgetWrapper />
     </div>
   )

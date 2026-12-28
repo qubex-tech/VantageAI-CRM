@@ -11,6 +11,7 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { getAuthenticatedUser } from '@/lib/auth-server'
 import { prisma } from '@/lib/db'
 import { isAriaScribeEnabled } from '@/lib/aria/enabled'
+import { isImmigrationRehearsalEnabled } from '@/lib/immigration/enabled'
 
 /**
  * Main App Layout
@@ -24,6 +25,7 @@ export default async function MainLayout({
   const user = await getAuthenticatedUser()
   let practiceName: string | null = null
   let ariaScribeEnabled = false
+  let immigrationRehearsalEnabled = false
 
   if (user?.practiceId) {
     const practice = await prisma.practice.findUnique({
@@ -32,10 +34,15 @@ export default async function MainLayout({
     })
     practiceName = practice?.name ?? null
     ariaScribeEnabled = await isAriaScribeEnabled(user.practiceId)
+    immigrationRehearsalEnabled = await isImmigrationRehearsalEnabled(user.practiceId)
   }
 
   return (
-    <AppUserProvider practiceName={practiceName} ariaScribeEnabled={ariaScribeEnabled}>
+    <AppUserProvider
+      practiceName={practiceName}
+      ariaScribeEnabled={ariaScribeEnabled}
+      immigrationRehearsalEnabled={immigrationRehearsalEnabled}
+    >
       <SidebarProvider>
         <PageHeaderExtrasProvider>
           <HealixLayoutAdjust>

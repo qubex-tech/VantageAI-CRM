@@ -11,6 +11,8 @@ export type AuditResourceType =
   | 'user'
   | 'workflow'
   | 'practice'
+  | 'imm_matter'
+  | 'imm_rehearsal_session'
 
 interface AuditLogParams {
   practiceId: string

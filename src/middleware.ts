@@ -5,14 +5,18 @@ import { resolvePostLoginPath } from '@/lib/safe-callback-path'
 import { unwrapSesClickTrackingUrl } from '@/lib/ses-click-tracking'
 
 export async function middleware(req: NextRequest) {
-  let res = NextResponse.next({
-    request: {
-      headers: req.headers,
-    },
-  })
-  
   const { pathname } = req.nextUrl
   const host = req.headers.get('host') || ''
+
+  // Forward pathname on the request so server layouts can branch (e.g. rehearsal)
+  const requestHeaders = new Headers(req.headers)
+  requestHeaders.set('x-pathname', pathname)
+
+  let res = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  })
 
   // AWS SES click-tracking custom domain misconfigured onto the app host.
   // Unwrap /CL0/{encoded-destination}/1/... before any auth gate (recovery links).
@@ -40,7 +44,7 @@ export async function middleware(req: NextRequest) {
     url.searchParams.set('next', next)
     return NextResponse.redirect(url)
   }
-  
+
   // Check if request is for portal domain
   const isPortalDomain = host === 'portal.getvantage.tech' || 
                          host.startsWith('portal.getvantage.tech:') ||
