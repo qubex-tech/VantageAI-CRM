@@ -57,6 +57,7 @@
     "livekit-client": "^2.26.3",
     "livekit-server-sdk": "^2.21.0",
     "lucide-react": "^0.427.0",
+    "motion": "^15.0.3",
     "next": "^14.2.5",
     "next-auth": "^4.24.7",
     "openai": "^6.15.0",

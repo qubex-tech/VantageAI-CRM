@@ -111,6 +111,12 @@ model Practice {
   immFactSheets              ImmFactSheet[]
   immRehearsalSessions       ImmRehearsalSession[]
   immSessionFlags            ImmSessionFlag[]
+  roleplayScenarios          RoleplayScenario[]
+  roleplayScenarioVersions   RoleplayScenarioVersion[]
+  roleplayAssignments        RoleplayAssignment[]
+  roleplaySessions           RoleplaySession[]
+  roleplayTurns              RoleplayTurn[]
+  roleplayLearnerResults     RoleplayLearnerResult[]
 
   @@index([slug])
   @@index([portalDomain])
@@ -2623,6 +2629,144 @@ model ImmSessionFlag {
   @@index([sessionId])
   @@index([sessionId, resolved])
   @@map("imm_session_flags")
+}
+
+// ---------------------------------------------------------------------------
+// Generic AI roleplay engine. Immigration interview practice is the first scenario.
+// ---------------------------------------------------------------------------
+
+model RoleplayScenario {
+  id               String    @id @default(uuid())
+  practiceId       String
+  name             String
+  status           String    @default("draft")
+  currentVersionId String?
+  sourcePrompt     String    @default("")
+  draft            Json?
+  testedAt         DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  practice Practice                  @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  versions RoleplayScenarioVersion[]
+  assignments RoleplayAssignment[]
+
+  @@index([practiceId])
+  @@index([practiceId, status])
+  @@map("roleplay_scenarios")
+}
+
+model RoleplayScenarioVersion {
+  id          String    @id @default(uuid())
+  practiceId  String
+  scenarioId  String
+  version     Int
+  definition  Json
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  practice  Practice           @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  scenario  RoleplayScenario   @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  sessions  RoleplaySession[]
+
+  @@unique([scenarioId, version])
+  @@index([practiceId])
+  @@map("roleplay_scenario_versions")
+}
+
+model RoleplayAssignment {
+  id            String    @id @default(uuid())
+  practiceId    String
+  scenarioId    String
+  learnerType   String
+  learnerId     String
+  contextType   String?
+  contextId     String?
+  minutes       Int
+  language      String
+  mode          String
+  attemptPolicy Json
+  dueAt         DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  practice Practice           @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  scenario RoleplayScenario   @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  sessions RoleplaySession[]
+
+  @@index([practiceId])
+  @@index([practiceId, learnerType, learnerId])
+  @@map("roleplay_assignments")
+}
+
+model RoleplaySession {
+  id                 String    @id @default(uuid())
+  practiceId         String
+  assignmentId       String
+  scenarioVersionId  String
+  attempt            Int       @default(1)
+  focusTopicId       String?
+  status             String    @default("assigned")
+  language           String    @default("en")
+  consentAt          DateTime?
+  roomName           String?
+  recordingKey       String?
+  recordingEgressId  String?
+  isTest             Boolean   @default(false)
+  startedAt          DateTime?
+  endedAt            DateTime?
+  disconnectedAt     DateTime?
+  endReason          String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  practice        Practice                 @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  assignment      RoleplayAssignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  scenarioVersion RoleplayScenarioVersion  @relation(fields: [scenarioVersionId], references: [id], onDelete: Restrict)
+  turns           RoleplayTurn[]
+  learnerResult   RoleplayLearnerResult?
+
+  @@index([practiceId])
+  @@index([practiceId, status])
+  @@map("roleplay_sessions")
+}
+
+model RoleplayTurn {
+  id          String   @id @default(uuid())
+  practiceId  String
+  sessionId   String
+  index       Int
+  speaker     String
+  text        String
+  startMs     Int
+  endMs       Int
+  topicId     String?
+  interrupted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  practice Practice        @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  session  RoleplaySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, index])
+  @@index([practiceId])
+  @@map("roleplay_turns")
+}
+
+model RoleplayLearnerResult {
+  id         String   @id @default(uuid())
+  practiceId String
+  sessionId  String   @unique
+  coaching   Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  practice Practice        @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  session  RoleplaySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([practiceId])
+  @@map("roleplay_learner_results")
 }
 
 /// Inbound marketing leads captured by the getvantage.tech "Contact / Get Started" form.

@@ -22,7 +22,7 @@ export default async function PortalLayout({
     headerStore.get('x-invoke-path') ||
     headerStore.get('x-matched-path') ||
     ''
-  const isRehearsal = pathname.startsWith('/portal/rehearsal')
+  const isRehearsal = pathname.startsWith('/portal/rehearsal') || pathname.startsWith('/portal/roleplay')
 
   if (isRehearsal) {
     return <>{children}</>

@@ -36,6 +36,7 @@ const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/aria', label: 'Aria', icon: Mic },
   { href: '/immigration', label: 'Rehearsal', icon: Scale },
+  { href: '/roleplay', label: 'Scenarios', icon: Scale },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/patients', label: 'Patients', icon: Users },
   { href: '/lists', label: 'Lists', icon: List },
@@ -251,7 +252,7 @@ export function Sidebar() {
             {navItems
               .filter((item) => {
                 if (item.href === '/aria') return ariaScribeEnabled
-                if (item.href === '/immigration') return immigrationRehearsalEnabled
+                if (item.href === '/immigration' || item.href === '/roleplay') return immigrationRehearsalEnabled
                 return true
               })
               .map((item) => {

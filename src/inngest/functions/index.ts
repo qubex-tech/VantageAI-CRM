@@ -14,4 +14,5 @@ export { enrichPatientFromEhrJob } from './enrich-patient-from-ehr'
 export { pollAvailityCoverage } from './poll-availity-coverage'
 export { runBrowserAgent } from './run-browser-agent'
 export { processAriaSession } from './process-aria-session'
+export { judgeRoleplaySession } from './judge-roleplay-session'
 

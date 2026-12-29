@@ -1,0 +1,5 @@
+[
+  { "id": "m01", "scenario": "marriage", "turns": [{ "index": 1, "speaker": "learner", "text": "My full legal name is Maria Lopez.", "topicId": "identity_name" }], "quote": "Maria Lopez", "goal": "own-words" },
+  { "id": "m02", "scenario": "marriage", "turns": [{ "index": 1, "speaker": "learner", "text": "I don't remember.", "topicId": "proposal" }], "quote": "I don't remember.", "goal": "says-when-unknown" },
+  { "id": "f01", "scenario": "front-desk", "turns": [{ "index": 1, "speaker": "learner", "text": "This is Jordan Hale calling about an appointment.", "topicId": "confirm_caller" }], "quote": "Jordan Hale", "goal": "confirmed-caller" }
+]

@@ -10,9 +10,16 @@ import {
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import {
-  buildCharacterBrief,
-  characterInstructions,
+  buildCharacterBrief as buildTrialBrief,
+  characterInstructions as trialInstructions,
 } from '../../src/lib/roleplay/character-brief'
+import { characterInstructions, type CharacterBrief } from '../../src/lib/roleplay/brief'
+import {
+  applyLearnerTurn,
+  learnerAskedForAdvice,
+  roundShouldEnd,
+  type RoundState,
+} from '../../src/lib/roleplay/round'
 import {
   TRIAL_AGENT_NAME,
   isTrialEngine,
@@ -21,12 +28,14 @@ import {
   type TrialLanguage,
   type TrialMode,
 } from '../../src/lib/roleplay/trial-scenario'
+import { workerFetch } from './app-client'
 
 dotenv.config({ path: '.env.local' })
 dotenv.config({ path: '../.env.local' })
 dotenv.config({ path: '../.env' })
 
 type TrialMeta = {
+  sessionId?: string
   language: TrialLanguage
   engine: TrialEngine
   mode: TrialMode
@@ -36,6 +45,7 @@ function readMeta(raw: string | undefined): TrialMeta {
   try {
     const parsed = JSON.parse(raw || '{}') as Record<string, unknown>
     return {
+      sessionId: typeof parsed.sessionId === 'string' ? parsed.sessionId : undefined,
       language: isTrialLanguage(parsed.language) ? parsed.language : 'en',
       engine: isTrialEngine(parsed.engine) ? parsed.engine : 'pipeline',
       mode: parsed.mode === 'exam' ? 'exam' : 'practice',
@@ -45,8 +55,8 @@ function readMeta(raw: string | undefined): TrialMeta {
   }
 }
 
-function createSession(meta: TrialMeta) {
-  if (meta.engine === 'realtime') {
+function createSession(language: TrialLanguage, engine: TrialEngine) {
+  if (engine === 'realtime') {
     return new voice.AgentSession({
       llm: new inference.RealtimeModel({
         model: 'openai/gpt-realtime-2.1',
@@ -58,13 +68,13 @@ function createSession(meta: TrialMeta) {
   return new voice.AgentSession({
     stt: new inference.STT({
       model: 'deepgram/nova-3',
-      language: meta.language,
+      language,
     }),
     llm: new inference.LLM({ model: 'openai/gpt-4.1-mini' }),
     tts: new inference.TTS({
       model: 'fishaudio/s2.1-pro',
       voice: 'fa4c9eb3dccc4806b382b40d61c6b10a',
-      language: meta.language,
+      language,
     }),
     turnHandling: {
       turnDetection: new inference.TurnDetector(),
@@ -72,58 +82,153 @@ function createSession(meta: TrialMeta) {
   })
 }
 
+function publishState(ctx: JobContext, state: string, question?: string) {
+  const payload = new TextEncoder().encode(JSON.stringify({ type: 'state', state, question }))
+  void ctx.room.localParticipant?.publishData(payload, { reliable: true, topic: 'roleplay' })
+}
+
+async function runSessionRound(ctx: JobContext, sessionId: string) {
+  const brief = (await workerFetch('GET', `/api/internal/roleplay/sessions/${sessionId}/brief`)) as CharacterBrief
+  const session = createSession(brief.language, 'pipeline')
+  const startedAt = Date.now()
+  let turnIndex = 0
+  let paused = false
+  let round: RoundState = {
+    topicIndex: 0,
+    followUpsUsed: 0,
+    answeredTopicIds: [],
+    startedAtMs: startedAt,
+    minutes: brief.minutes,
+    topics: brief.topics.map((topic) => ({
+      id: topic.id,
+      maxFollowUps: topic.maxFollowUps,
+      required: topic.required,
+    })),
+  }
+
+  const saveTurn = async (speaker: 'learner' | 'character', text: string, topicId: string | null) => {
+    const index = turnIndex
+    turnIndex += 1
+    const endMs = Date.now() - startedAt
+    await workerFetch('POST', `/api/internal/roleplay/sessions/${sessionId}/turns`, {
+      index,
+      speaker,
+      text,
+      startMs: Math.max(0, endMs - 1000),
+      endMs,
+      topicId,
+      interrupted: false,
+    })
+  }
+
+  const finish = async (reason: string) => {
+    publishState(ctx, 'ended')
+    await workerFetch('POST', `/api/internal/roleplay/sessions/${sessionId}/finish`, { endReason: reason })
+  }
+
+  session.on(voice.AgentSessionEventTypes.ConversationItemAdded, (event) => {
+    const item = event.item
+    if (!('role' in item) || !item.textContent) return
+    const speaker = item.role === 'user' ? 'learner' : 'character'
+    const topicId = brief.topics[round.topicIndex]?.id ?? null
+    void saveTurn(speaker, item.textContent, topicId).catch(() => undefined)
+    if (speaker !== 'learner' || paused) return
+    if (learnerAskedForAdvice(item.textContent)) {
+      session.generateReply({
+        instructions:
+          brief.language === 'es'
+            ? 'Diga que no puede ayudar con eso aquí y continúe con la pregunta actual.'
+            : 'Say you cannot help with that here, then continue with the current question.',
+      })
+      return
+    }
+    round = applyLearnerTurn(round, item.textContent)
+    const ending = roundShouldEnd({ state: round, nowMs: Date.now() })
+    if (ending.end) {
+      session.generateReply({ instructions: `Say exactly: ${brief.closingLine}` })
+      void finish(ending.reason || 'last_topic')
+      return
+    }
+    const topic = brief.topics[round.topicIndex]
+    if (!topic) return
+    publishState(ctx, 'thinking', topic.prompt)
+    session.generateReply({
+      instructions: `Ask this, and you may rephrase it: ${topic.prompt}. Do not supply an answer.`,
+    })
+  })
+
+  ctx.room.on('dataReceived', (payload: Uint8Array) => {
+    try {
+      const message = JSON.parse(new TextDecoder().decode(payload)) as { type?: string; text?: string }
+      if (message.type === 'pause') {
+        paused = true
+        session.pauseReplyAuthorization()
+        publishState(ctx, 'paused')
+        return
+      }
+      if (message.type === 'resume') {
+        paused = false
+        session.resumeReplyAuthorization()
+        publishState(ctx, 'listening')
+        return
+      }
+      if (message.type === 'repeat' && !paused) {
+        session.generateReply({
+          instructions:
+            brief.language === 'es'
+              ? 'Repita la última pregunta.'
+              : 'Repeat your last question.',
+        })
+      }
+      if (message.type === 'forgot' && !paused) {
+        const text = brief.language === 'es' ? 'No recuerdo.' : "I don't remember."
+        void saveTurn('learner', text, brief.topics[round.topicIndex]?.id ?? null)
+        round = applyLearnerTurn(round, text)
+      }
+      if (message.type === 'typed' && message.text && !paused) {
+        void saveTurn('learner', message.text, brief.topics[round.topicIndex]?.id ?? null)
+        round = applyLearnerTurn(round, message.text)
+        session.generateReply({
+          instructions: `The learner typed: ${message.text}. Continue the round. Do not end it because of the content.`,
+        })
+      }
+    } catch {
+      // Ignore malformed controls.
+    }
+  })
+
+  await session.start({
+    agent: Agent.create({ instructions: characterInstructions(brief) }),
+    room: ctx.room,
+    record: false,
+  })
+  await ctx.connect()
+  const first = brief.topics[0]
+  publishState(ctx, 'speaking', first?.prompt)
+  session.generateReply({
+    instructions: `Say exactly: ${brief.openingLine} Then ask: ${first?.prompt ?? brief.openingLine}`,
+  })
+
+  const timer = setInterval(() => {
+    const ending = roundShouldEnd({ state: round, nowMs: Date.now() })
+    if (!ending.end) return
+    clearInterval(timer)
+    session.generateReply({ instructions: `Say exactly: ${brief.closingLine}` })
+    void finish(ending.reason || 'time_limit')
+  }, 5000)
+}
+
 export default defineAgent({
   entry: async (ctx: JobContext) => {
     const meta = readMeta(ctx.job.metadata)
-    const brief = buildCharacterBrief({ language: meta.language, mode: meta.mode })
-    const session = createSession(meta)
-    let userSpeechEndedAt: number | null = null
+    if (meta.sessionId) {
+      await runSessionRound(ctx, meta.sessionId)
+      return
+    }
+
+    const brief = buildTrialBrief({ language: meta.language, mode: meta.mode })
+    const session = createSession(meta.language, meta.engine)
     let paused = false
-
-    session.on(voice.AgentSessionEventTypes.UserStateChanged, (event) => {
-      if (event.newState === 'listening' && event.oldState === 'speaking') {
-        userSpeechEndedAt = event.speechTimestamp ?? event.createdAt
-      }
-    })
-
-    session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
-      if (event.newState !== 'speaking' || userSpeechEndedAt == null) return
-      const replyMs = Math.max(0, event.createdAt - userSpeechEndedAt)
-      userSpeechEndedAt = null
-      const payload = new TextEncoder().encode(JSON.stringify({ type: 'reply', replyMs }))
-      void ctx.room.localParticipant?.publishData(payload, {
-        reliable: true,
-        topic: 'roleplay-trial',
-      })
-      console.info('[roleplay.trial]', {
-        event: 'reply',
-        engine: meta.engine,
-        language: meta.language,
-        replyMs,
-      })
-    })
-
-    session.on(voice.AgentSessionEventTypes.MetricsCollected, (event) => {
-      const metric = event.metrics
-      if (metric.type === 'llm_metrics') {
-        console.info('[roleplay.trial]', {
-          event: 'llm',
-          durationMs: metric.durationMs,
-          ttftMs: metric.ttftMs,
-        })
-      } else if (metric.type === 'tts_metrics') {
-        console.info('[roleplay.trial]', {
-          event: 'tts',
-          durationMs: metric.durationMs,
-          ttfbMs: metric.ttfbMs,
-        })
-      } else if (metric.type === 'stt_metrics') {
-        console.info('[roleplay.trial]', {
-          event: 'stt',
-          durationMs: metric.durationMs,
-        })
-      }
-    })
 
     ctx.room.on('dataReceived', (payload: Uint8Array) => {
       try {
@@ -152,7 +257,7 @@ export default defineAgent({
     })
 
     await session.start({
-      agent: Agent.create({ instructions: characterInstructions(brief) }),
+      agent: Agent.create({ instructions: trialInstructions(brief) }),
       room: ctx.room,
       record: false,
     })

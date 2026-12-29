@@ -24,6 +24,9 @@ export type ModelTask =
   | 'slotfill.classify'
   | 'previsit.generate'
   | 'previsit.ask'
+  | 'roleplay.judge'
+  | 'roleplay.coach'
+  | 'roleplay.draftScenario'
 
 export type ModelTier = 'luna' | 'terra' | 'sol'
 
@@ -49,6 +52,9 @@ const TASK_TIERS: Record<ModelTask, ModelTier> = {
   'slotfill.classify': 'luna',
   'previsit.generate': 'terra',
   'previsit.ask': 'terra',
+  'roleplay.judge': 'sol',
+  'roleplay.coach': 'terra',
+  'roleplay.draftScenario': 'terra',
 }
 
 const TASK_ENV: Record<ModelTask, string> = {
@@ -67,6 +73,9 @@ const TASK_ENV: Record<ModelTask, string> = {
   'slotfill.classify': 'SLOTFILL_CLASSIFY_MODEL',
   'previsit.generate': 'PREVISIT_GENERATE_MODEL',
   'previsit.ask': 'PREVISIT_ASK_MODEL',
+  'roleplay.judge': 'ROLEPLAY_JUDGE_MODEL',
+  'roleplay.coach': 'ROLEPLAY_COACH_MODEL',
+  'roleplay.draftScenario': 'ROLEPLAY_DRAFT_MODEL',
 }
 
 /** USD per 1M tokens. Cached input uses the published cached rate when present. */

@@ -6,6 +6,7 @@ import { getImmInviteCookieName } from '@/lib/immigration'
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get('token')
   const sessionId = req.nextUrl.searchParams.get('sessionId')
+  const nextPath = req.nextUrl.searchParams.get('next')
 
   if (!token) {
     return NextResponse.redirect(new URL('/portal/rehearsal?error=missing_token', req.url))
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
 
   const dest = new URL('/portal/rehearsal/auth', req.url)
   if (sessionId) dest.searchParams.set('sessionId', sessionId)
+  if (nextPath?.startsWith('/portal/roleplay')) dest.searchParams.set('next', nextPath)
   dest.searchParams.set('party', account.party.fullName)
   return NextResponse.redirect(dest)
 }
