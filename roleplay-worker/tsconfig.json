@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "../src/lib/roleplay/**/*.ts"],
+  "exclude": ["../src/lib/roleplay/__tests__/**", "../src/lib/roleplay/trial-token.ts"]
+}

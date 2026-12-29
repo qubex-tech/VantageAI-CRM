@@ -53,6 +53,9 @@ export function ImmigrationHome() {
               <RefreshCw className="mr-2 h-4 w-4" />
               Refresh
             </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/roleplay/trial">Voice trial</Link>
+            </Button>
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
               New matter
