@@ -24,7 +24,9 @@
     "reset-auth-and-seed-otp": "tsx scripts/reset-auth-and-seed-otp-users.ts",
     "test:telnyx:sms": "tsx scripts/test-telnyx-sms.ts",
     "mcp:build": "cd mcp-server && npm run build",
-    "mcp:start": "node mcp-server/dist/index.js"
+    "mcp:start": "node mcp-server/dist/index.js",
+    "roleplay-worker:dev": "npm --prefix roleplay-worker run dev",
+    "roleplay-worker:typecheck": "npm --prefix roleplay-worker run typecheck"
   },
   "dependencies": {
     "@browserbasehq/sdk": "^2.16.0",
@@ -32,6 +34,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@livekit/protocol": "^1.56.0",
     "@prisma/client": "^5.22.0",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.1",
@@ -51,6 +54,8 @@
     "date-fns": "^3.6.0",
     "gsap": "^3.15.1",
     "inngest": "^3.54.2",
+    "livekit-client": "^2.26.3",
+    "livekit-server-sdk": "^2.21.0",
     "lucide-react": "^0.427.0",
     "next": "^14.2.5",
     "next-auth": "^4.24.7",
