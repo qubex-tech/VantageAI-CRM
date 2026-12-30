@@ -7,6 +7,7 @@ import type { JudgeTurn } from './judge/evidence'
 import {
   createLearnerToken,
   createRoleplayRoom,
+  dispatchRoleplayAgent,
   livekitConfigured,
   startRoleplayRecording,
   stopRoleplayRecording,
@@ -82,6 +83,7 @@ export async function startRoleplaySession(input: {
   }
 
   await createRoleplayRoom(roomName)
+  await dispatchRoleplayAgent(roomName, session.id)
   const recordingKey = `roleplay/${input.practiceId}/${session.id}/${Date.now()}.ogg`
   let egressId: string | null = null
   try {

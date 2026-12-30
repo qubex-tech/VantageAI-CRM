@@ -1,4 +1,4 @@
-import { AccessToken, EgressClient, EncodedFileOutput, RoomServiceClient, S3Upload } from 'livekit-server-sdk'
+import { AccessToken, AgentDispatchClient, EgressClient, EncodedFileOutput, RoomServiceClient, S3Upload } from 'livekit-server-sdk'
 import { RoomAgentDispatch, RoomConfiguration } from '@livekit/protocol'
 import { TRIAL_AGENT_NAME } from './trial-scenario'
 
@@ -29,6 +29,29 @@ export async function createRoleplayRoom(roomName: string): Promise<void> {
   await rooms.createRoom({ name: roomName, emptyTimeout: 120, departureTimeout: 120 })
 }
 
+function roleplayAgentName() {
+  return process.env.LIVEKIT_AGENT_NAME?.trim() || TRIAL_AGENT_NAME
+}
+
+/**
+ * Token room configuration is ignored when the room already exists.
+ * Dispatch the worker explicitly after the room is created.
+ */
+export async function dispatchRoleplayAgent(roomName: string, sessionId: string): Promise<void> {
+  const { apiKey, apiSecret } = credentials()
+  const dispatches = new AgentDispatchClient(livekitHost(), apiKey, apiSecret)
+  const agentName = roleplayAgentName()
+  const existing = await dispatches.listDispatch(roomName)
+  for (const dispatch of existing) {
+    if (dispatch.agentName === agentName && dispatch.id) {
+      await dispatches.deleteDispatch(dispatch.id, roomName)
+    }
+  }
+  await dispatches.createDispatch(roomName, agentName, {
+    metadata: JSON.stringify({ sessionId }),
+  })
+}
+
 export async function createLearnerToken(input: {
   identity: string
   roomName: string
@@ -49,7 +72,7 @@ export async function createLearnerToken(input: {
   token.roomConfig = new RoomConfiguration({
     agents: [
       new RoomAgentDispatch({
-        agentName: process.env.LIVEKIT_AGENT_NAME?.trim() || TRIAL_AGENT_NAME,
+        agentName: roleplayAgentName(),
         metadata: JSON.stringify({ sessionId: input.sessionId }),
       }),
     ],
