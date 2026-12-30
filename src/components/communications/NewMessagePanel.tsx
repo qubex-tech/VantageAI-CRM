@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { formatPatientPhone } from '@/lib/patient-search'
 
 interface PatientOption {
   id: string
@@ -65,7 +66,7 @@ export function NewMessagePanel({
   }, [selectedPatient])
 
   return (
-    <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="w-full min-w-0 max-w-sm rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="space-y-4">
       <div>
         <div className="text-base font-semibold text-slate-900">New message</div>
@@ -80,28 +81,35 @@ export function NewMessagePanel({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search patients..."
           className="h-9"
+          type="search"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
         />
         {searching && (
           <div className="text-xs text-slate-400">Searching…</div>
         )}
         {patients.length > 0 && (
-          <div className="rounded-md border border-slate-200 bg-white">
-            {patients.map((patient) => (
-              <button
-                key={patient.id}
-                onClick={() => {
-                  setSelectedPatient(patient)
-                  setQuery('')
-                  setPatients([])
-                }}
-                className="flex w-full items-center justify-between px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
-              >
-                <span className="font-medium">{patient.name}</span>
-                <span className="text-xs text-slate-400">
-                  {patient.email || patient.primaryPhone || patient.phone || ''}
-                </span>
-              </button>
-            ))}
+          <div className="min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white">
+            {patients.map((patient) => {
+              const contact = patient.email || formatPatientPhone(patient.primaryPhone || patient.phone)
+              return (
+                <button
+                  key={patient.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPatient(patient)
+                    setQuery('')
+                    setPatients([])
+                  }}
+                  className="flex w-full min-w-0 items-center gap-3 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                >
+                  <span className="min-w-0 flex-1 truncate font-medium">{patient.name}</span>
+                  {contact ? <span className="max-w-[45%] shrink-0 truncate text-xs text-slate-400">{contact}</span> : null}
+                </button>
+              )
+            })}
           </div>
         )}
       </div>

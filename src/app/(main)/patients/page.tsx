@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { PatientsList } from '@/components/patients/PatientsList'
 import { PageIntro } from '@/components/layout/PageIntro'
+import { patientSearchOrderBy, patientSearchWhere } from '@/lib/patient-search-query'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,21 +33,13 @@ export default async function PatientsPage({
   const practiceId: string = user.practiceId as string
 
   const search = params.search || ''
+  const searchWhere = await patientSearchWhere(practiceId, search)
 
   const patients = await prisma.patient.findMany({
     where: {
       practiceId,
       deletedAt: null,
-      OR: search
-        ? [
-            { name: { contains: search, mode: 'insensitive' as const } },
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { phone: { contains: search } },
-            { primaryPhone: { contains: search } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-          ]
-        : undefined,
+      ...(searchWhere ? { AND: [searchWhere] } : {}),
     },
     include: {
       _count: {
@@ -73,9 +66,7 @@ export default async function PatientsPage({
         },
       },
     },
-    orderBy: {
-      createdAt: 'desc',
-    },
+    orderBy: patientSearchOrderBy(search),
     take: 100,
   })
 

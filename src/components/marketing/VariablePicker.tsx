@@ -83,7 +83,7 @@ export default function VariablePicker({ onSelect, onClose, className }: Variabl
   })).filter((category) => category.variables.length > 0)
 
   return (
-    <Card className={cn('absolute z-50 w-96 shadow-xl border border-gray-200', className)}>
+    <Card className={cn('absolute z-50 w-[min(24rem,calc(100vw-1.5rem))] shadow-xl border border-gray-200', className)}>
       <div className="p-3 border-b border-gray-200 flex items-center justify-between">
         <h3 className="font-semibold text-sm text-gray-900">Insert Variable</h3>
         <Button variant="ghost" size="sm" onClick={onClose} className="h-6 w-6 p-0">

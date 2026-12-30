@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { requireAuth, rateLimit } from '@/lib/middleware'
+import { patientSearchOrderBy, patientSearchWhere } from '@/lib/patient-search-query'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,20 +26,11 @@ export async function GET(req: NextRequest) {
       50
     )
 
-    const where: any = {
+    const searchWhere = await patientSearchWhere(user.practiceId, search)
+    const where = {
       practiceId: user.practiceId,
       deletedAt: null,
-    }
-
-    if (search) {
-      where.OR = [
-        { name:         { contains: search, mode: 'insensitive' } },
-        { firstName:    { contains: search, mode: 'insensitive' } },
-        { lastName:     { contains: search, mode: 'insensitive' } },
-        { primaryPhone: { contains: search } },
-        { phone:        { contains: search } },
-        { email:        { contains: search, mode: 'insensitive' } },
-      ]
+      ...(searchWhere ? { AND: [searchWhere] } : {}),
     }
 
     const patients = await prisma.patient.findMany({
@@ -52,7 +44,7 @@ export async function GET(req: NextRequest) {
         phone: true,
         email: true,
       },
-      orderBy: { name: 'asc' },
+      orderBy: search ? patientSearchOrderBy(search) : { name: 'asc' },
       take: limit,
     })
 

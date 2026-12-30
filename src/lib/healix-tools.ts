@@ -32,6 +32,7 @@ import {
 } from '@/lib/integrations/clinical-system/types'
 import { initiateInsuranceOutboundCall } from './outbound-insurance-call'
 import { runInsuranceVerification } from './eligibility/run-insurance-verification'
+import { patientSearchOrderBy, patientSearchWhere } from '@/lib/patient-search-query'
 
 export interface HealixToolResult {
   success: boolean
@@ -779,15 +780,12 @@ export async function searchPatients(
       }
     }
 
+    const searchWhere = await patientSearchWhere(params.clinicId, params.query)
     const patients = await prisma.patient.findMany({
       where: {
         practiceId: params.clinicId,
         deletedAt: null,
-        OR: [
-          { name: { contains: params.query, mode: 'insensitive' } },
-          { phone: { contains: params.query } },
-          { email: { contains: params.query, mode: 'insensitive' } },
-        ],
+        ...(searchWhere ? { AND: [searchWhere] } : {}),
       },
       take: 10,
       select: {
@@ -798,7 +796,7 @@ export async function searchPatients(
         preferredContactMethod: true,
         createdAt: true,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: patientSearchOrderBy(params.query),
     })
 
     return {

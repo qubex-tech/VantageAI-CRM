@@ -45,7 +45,7 @@ export function ConversationDetail({
 
   if (!conversation && !loading) {
     return (
-      <section className="flex flex-1 items-center justify-center px-6 py-8">
+      <section className="flex w-full min-w-0 flex-1 items-center justify-center px-4 py-8">
         <NewMessagePanel onStart={onStartConversation} loading={sending} />
       </section>
     )

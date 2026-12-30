@@ -14,6 +14,7 @@ import {
 } from './AppointmentsCalendarView'
 import { CalendarBlockForm } from './CalendarBlockForm'
 import { formatEhrSyncStatusLine } from '@/lib/integrations/ehr/syncStatusDisplay'
+import { patientMatchesSearch } from '@/lib/patient-search'
 
 interface Appointment {
   id: string
@@ -162,10 +163,8 @@ export function AppointmentsView({
     // Search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase()
-      filtered = filtered.filter(apt => 
-        apt.patient.name.toLowerCase().includes(query) ||
-        apt.patient.phone?.toLowerCase().includes(query) ||
-        apt.patient.primaryPhone?.toLowerCase().includes(query) ||
+      filtered = filtered.filter(apt =>
+        patientMatchesSearch(apt.patient, searchQuery) ||
         apt.visitType?.toLowerCase().includes(query) ||
         apt.reason?.toLowerCase().includes(query)
       )
@@ -402,10 +401,15 @@ export function AppointmentsView({
           <div className="relative flex-1 sm:w-64">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
             <Input
+              type="search"
               placeholder="Search appointments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
             />
           </div>
           
