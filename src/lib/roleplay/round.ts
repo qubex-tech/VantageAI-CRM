@@ -1,4 +1,28 @@
-export type RoundEndReason = 'last_topic' | 'time_limit' | 'lost_connection'
+export type RoundEndReason = 'last_topic' | 'time_limit' | 'lost_connection' | 'silence'
+
+export const SILENCE_LIMIT_MS = 2 * 60 * 1000
+export const SILENCE_GRACE_MS = 30 * 1000
+
+export function silencePrompt(language: 'en' | 'es') {
+  return language === 'es'
+    ? 'Nadie ha hablado durante dos minutos. Diga algo para continuar, o esta ronda terminará.'
+    : 'No one has spoken for two minutes. Say something to keep going, or this round will end.'
+}
+
+export function silenceAction(input: {
+  lastSpeechAtMs: number
+  nowMs: number
+  promptedAtMs: number | null
+}): 'none' | 'prompt' | 'end' {
+  const silentFor = input.nowMs - input.lastSpeechAtMs
+  if (input.promptedAtMs == null) return silentFor >= SILENCE_LIMIT_MS ? 'prompt' : 'none'
+  if (input.lastSpeechAtMs > input.promptedAtMs) return 'none'
+  return input.nowMs - input.promptedAtMs >= SILENCE_GRACE_MS ? 'end' : 'none'
+}
+
+export function sessionPastLimit(startedAtMs: number, minutes: number, nowMs: number) {
+  return nowMs - startedAtMs >= minutes * 60 * 1000
+}
 
 export type RoundState = {
   topicIndex: number
