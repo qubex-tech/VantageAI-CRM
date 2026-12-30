@@ -65,6 +65,7 @@ export function RoleplayLearnerSession({
   const lastSpeechAt = useRef(Date.now())
   const silencePromptedAt = useRef<number | null>(null)
   const roundStartedAt = useRef<number | null>(null)
+  const questionSegment = useRef<string | null>(null)
   const character = view?.characterRole?.includes('officer') || view?.characterRole?.includes('oficial') ? 'Officer' : 'Caller'
 
   const attachCharacterAudio = useCallback((track: Track) => {
@@ -184,7 +185,11 @@ export function RoleplayLearnerSession({
             silencePromptedAt.current = null
             if (participant?.isLocal) setCaption(segment.text)
             else {
-              setQuestion(segment.text)
+              setQuestion((current) => {
+                if (questionSegment.current === segment.id && !segment.final && segment.text.length < current.length) return current
+                questionSegment.current = segment.id
+                return segment.text
+              })
               markCharacter()
             }
           }
