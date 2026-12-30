@@ -729,13 +729,13 @@ export function LiveRoom({
             ) : (
               <h1 className="min-h-[2.2em] max-w-[15em] text-balance text-[clamp(34px,4.3vw,56px)] font-semibold leading-[1.1] tracking-[-0.03em]">
                 <span className="sr-only">{question}</span>
-                <motion.span aria-hidden key={question} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+                <span aria-hidden>
                   {words.map((word, i) => (
                     <motion.span key={i} initial={false} animate={{ color: i < said ? '#FAF7F0' : '#8FB49C' }} transition={{ duration: 0.35 }}>
                       {word}{' '}
                     </motion.span>
                   ))}
-                </motion.span>
+                </span>
               </h1>
             )}
             <div className="flex min-h-[92px] items-start gap-[18px]">
@@ -749,9 +749,7 @@ export function LiveRoom({
                         .split(' ')
                         .filter(Boolean)
                         .map((word, i) => (
-                          <motion.span key={`${i}-${word}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-                            {word}{' '}
-                          </motion.span>
+                          <span key={i}>{word} </span>
                         ))}
               </p>
             </div>
