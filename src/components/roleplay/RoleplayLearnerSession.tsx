@@ -59,7 +59,19 @@ export function RoleplayLearnerSession({
   const [typedMode, setTypedMode] = useState(false)
   const roomRef = useRef<Room | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const pendingAudio = useRef<Track | null>(null)
+  const characterArrived = useRef(false)
   const character = view?.characterRole?.includes('officer') || view?.characterRole?.includes('oficial') ? 'Officer' : 'Caller'
+
+  const attachCharacterAudio = useCallback((track: Track) => {
+    if (track.kind !== Track.Kind.Audio) return
+    if (audioRef.current) {
+      track.attach(audioRef.current)
+      pendingAudio.current = null
+      return
+    }
+    pendingAudio.current = track
+  }, [])
 
   useEffect(() => {
     void fetch(`${apiBase}/sessions/${sessionId}`)
@@ -102,20 +114,29 @@ export function RoleplayLearnerSession({
         if (!res.ok) throw new Error(data.error || 'Could not open the room')
         const room = new Room()
         roomRef.current = room
+        characterArrived.current = false
+        const markCharacter = () => {
+          characterArrived.current = true
+          setState((current) => (current === 'paused' || current === 'ended' ? current : 'speaking'))
+        }
         room.on(RoomEvent.TrackSubscribed, (track) => {
-          if (track.kind === Track.Kind.Audio && audioRef.current) track.attach(audioRef.current)
-          setState('speaking')
+          attachCharacterAudio(track)
+          markCharacter()
         })
         room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
           for (const segment of segments) {
             if (!segment.text.trim()) continue
             if (participant?.isLocal) setCaption(segment.text)
-            else setQuestion(segment.text)
+            else {
+              setQuestion(segment.text)
+              markCharacter()
+            }
           }
         })
         room.on(RoomEvent.DataReceived, (payload) => {
           try {
             const message = JSON.parse(new TextDecoder().decode(payload)) as { type?: string; state?: RoomState; question?: string }
+            if (message.state || message.question) markCharacter()
             if (message.state) setState(message.state)
             if (message.question) setQuestion(message.question)
             if (message.type === 'ended') setState('ended')
@@ -127,16 +148,31 @@ export function RoleplayLearnerSession({
         room.on(RoomEvent.Reconnected, () => setState('listening'))
         await room.connect(data.url, data.token)
         if (!typedAnswers) await room.localParticipant.setMicrophoneEnabled(true)
+        for (const participant of room.remoteParticipants.values()) {
+          for (const publication of participant.trackPublications.values()) {
+            if (publication.track) {
+              attachCharacterAudio(publication.track)
+              markCharacter()
+            }
+          }
+        }
         setTypedMode(typedAnswers)
         setPhase('room')
-        setState('connecting')
+        if (!characterArrived.current) setState('connecting')
+        window.setTimeout(() => {
+          if (roomRef.current !== room || characterArrived.current) return
+          void room.disconnect()
+          roomRef.current = null
+          setPhase('settle')
+          setError('The other person did not join the room. Try again in a moment.')
+        }, 20000)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not open the room')
       } finally {
         setStarting(false)
       }
     },
-    [apiBase, language, sessionId]
+    [apiBase, attachCharacterAudio, language, sessionId]
   )
 
   if (!view) {
@@ -145,21 +181,42 @@ export function RoleplayLearnerSession({
 
   if (phase === 'settle') {
     return (
-      <SettleIn
-        copy={settleCopy(view)}
-        language={language}
-        onLanguageChange={setLanguage}
-        starting={starting}
-        error={error}
-        onStart={() => void connect(false)}
-        onTypeInstead={() => void connect(true)}
-      />
+      <>
+        <audio
+          ref={(node) => {
+            audioRef.current = node
+            if (node && pendingAudio.current) {
+              pendingAudio.current.attach(node)
+              pendingAudio.current = null
+            }
+          }}
+          autoPlay
+        />
+        <SettleIn
+          copy={settleCopy(view)}
+          language={language}
+          onLanguageChange={setLanguage}
+          starting={starting}
+          error={error}
+          onStart={() => void connect(false)}
+          onTypeInstead={() => void connect(true)}
+        />
+      </>
     )
   }
 
   return (
     <>
-      <audio ref={audioRef} autoPlay />
+      <audio
+        ref={(node) => {
+          audioRef.current = node
+          if (node && pendingAudio.current) {
+            pendingAudio.current.attach(node)
+            pendingAudio.current = null
+          }
+        }}
+        autoPlay
+      />
       <LiveRoom
         state={state}
         character={character}
