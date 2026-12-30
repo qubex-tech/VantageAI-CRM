@@ -37,7 +37,7 @@ export async function createScenarioFromExample(practiceId: string, exampleId: s
       name: example.scenario.title,
       status: 'draft',
       sourcePrompt: example.scenario.sourcePrompt,
-      draft: prepared.draft,
+      draft: { ...prepared.draft, scoringFacts: [] },
     },
     select: { id: true },
   })
