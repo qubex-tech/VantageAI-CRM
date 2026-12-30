@@ -19,6 +19,7 @@ const primaryNavItems = [
 const moreNavItems = [
   { href: '/aria', label: 'Aria' },
   { href: '/immigration', label: 'Rehearsal' },
+  { href: '/roleplay', label: 'Scenarios' },
   { href: '/lists', label: 'Lists' },
   { href: '/tasks', label: 'Tasks', icon: CheckSquare },
   { href: '/forms', label: 'Forms' },
@@ -73,7 +74,7 @@ export function BottomNav() {
               {moreNavItems
                 .filter((item) => {
                   if (item.href === '/aria') return ariaScribeEnabled
-                  if (item.href === '/immigration') return immigrationRehearsalEnabled
+                  if (item.href === '/immigration' || item.href === '/roleplay') return immigrationRehearsalEnabled
                   return true
                 })
                 .map((item) => {

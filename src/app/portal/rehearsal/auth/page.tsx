@@ -11,6 +11,8 @@ function RehearsalAuthInner() {
   const searchParams = useSearchParams()
   const partyHint = searchParams.get('party') || ''
   const sessionId = searchParams.get('sessionId')
+  const nextPath = searchParams.get('next')
+  const roleplayNext = nextPath?.startsWith('/portal/roleplay') ? nextPath : null
   const [step, setStep] = useState<'request' | 'verify'>('request')
   const [fullName, setFullName] = useState(partyHint)
   const [otp, setOtp] = useState('')
@@ -51,7 +53,7 @@ function RehearsalAuthInner() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Invalid code')
-      router.replace(sessionId ? `/portal/rehearsal/${sessionId}` : '/portal/rehearsal')
+      router.replace(roleplayNext || (sessionId ? `/portal/rehearsal/${sessionId}` : '/portal/rehearsal'))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid code')
     } finally {

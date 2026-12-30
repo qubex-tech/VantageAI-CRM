@@ -56,6 +56,12 @@ export function ImmigrationHome() {
             <Button variant="outline" size="sm" asChild>
               <Link href="/roleplay/trial">Voice trial</Link>
             </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/roleplay">Scenarios</Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/roleplay/demo">Screen demo</Link>
+            </Button>
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
               New matter

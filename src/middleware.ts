@@ -149,6 +149,8 @@ export async function middleware(req: NextRequest) {
       '/api/check-do-not-schedule',
       // Ops probes (auth via Bearer EHR_BACKEND_API_KEY inside the route)
       '/api/internal/browser-agent/probe',
+      // Roleplay worker calls are signed in the route. A missing signature is rejected there.
+      '/api/internal/roleplay',
       // Public marketing lead-capture (getvantage.tech form; CORS + honeypot in the route)
       '/api/leads',
       // NexHealth webhooks authenticate with an HMAC signature, not a session

@@ -9,6 +9,12 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "../src/lib/roleplay/**/*.ts"],
-  "exclude": ["../src/lib/roleplay/__tests__/**", "../src/lib/roleplay/trial-token.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../src/lib/roleplay/brief.ts",
+    "../src/lib/roleplay/round.ts",
+    "../src/lib/roleplay/scenario.ts",
+    "../src/lib/roleplay/character-brief.ts",
+    "../src/lib/roleplay/trial-scenario.ts"
+  ]
 }
