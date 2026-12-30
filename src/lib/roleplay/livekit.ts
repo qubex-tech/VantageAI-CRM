@@ -37,6 +37,13 @@ function roleplayAgentName() {
  * Token room configuration is ignored when the room already exists.
  * Dispatch the worker explicitly after the room is created.
  */
+export async function closeRoleplayRoom(roomName: string | null | undefined): Promise<void> {
+  if (!roomName || !livekitConfigured()) return
+  const { apiKey, apiSecret } = credentials()
+  const rooms = new RoomServiceClient(livekitHost(), apiKey, apiSecret)
+  await rooms.deleteRoom(roomName)
+}
+
 export async function dispatchRoleplayAgent(roomName: string, sessionId: string): Promise<void> {
   const { apiKey, apiSecret } = credentials()
   const dispatches = new AgentDispatchClient(livekitHost(), apiKey, apiSecret)

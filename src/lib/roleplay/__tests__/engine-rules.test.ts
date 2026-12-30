@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildCharacterBrief, characterBriefContainsScoringFacts, characterInstructions } from '../brief'
 import { FRONT_DESK_SCENARIO, MARRIAGE_INTERVIEW_SCENARIO, MARRIAGE_SCORING_FACTS } from '../examples'
 import { learnerDebriefView, learnerPayloadLeaksScoringFacts, learnerSessionView } from '../learner-view'
-import { applyLearnerTurn, followUpLine, roundShouldEnd, type RoundState } from '../round'
+import { applyLearnerTurn, followUpLine, roundShouldEnd, sessionPastLimit, silenceAction, type RoundState } from '../round'
 import { keepSupportedFindings } from '../judge/evidence'
 import { policyCheckedCoaching } from '../judge/policy'
 import { verifyWorkerRequest, signWorkerRequest } from '../worker-auth'
@@ -56,6 +56,19 @@ describe('roleplay engine rules', () => {
     expect(state.answeredTopicIds).toContain('identity_name')
     expect(followUpLine('en', 'identity_name')).not.toMatch(/concrete detail/)
     expect(MARRIAGE_INTERVIEW_SCENARIO.topics[0]?.maxFollowUps).toBe(0)
+  })
+
+  it('prompts after two minutes of silence and ends if nobody speaks', () => {
+    expect(silenceAction({ lastSpeechAtMs: 0, nowMs: 119000, promptedAtMs: null })).toBe('none')
+    expect(silenceAction({ lastSpeechAtMs: 0, nowMs: 120000, promptedAtMs: null })).toBe('prompt')
+    expect(silenceAction({ lastSpeechAtMs: 0, nowMs: 149000, promptedAtMs: 120000 })).toBe('none')
+    expect(silenceAction({ lastSpeechAtMs: 0, nowMs: 150000, promptedAtMs: 120000 })).toBe('end')
+    expect(silenceAction({ lastSpeechAtMs: 130000, nowMs: 150000, promptedAtMs: 120000 })).toBe('none')
+  })
+
+  it('does not let a round run past its configured length', () => {
+    expect(sessionPastLimit(0, 15, 15 * 60 * 1000 - 1)).toBe(false)
+    expect(sessionPastLimit(0, 15, 15 * 60 * 1000)).toBe(true)
   })
 
   it('ends only for the last topic, the time limit, or a lost connection', () => {

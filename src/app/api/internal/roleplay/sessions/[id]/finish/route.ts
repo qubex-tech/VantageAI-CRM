@@ -9,7 +9,10 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const signed = await readSignedWorkerRequest(req, `/api/internal/roleplay/sessions/${id}/finish`)
   if ('response' in signed) return signed.response
   const body = JSON.parse(signed.body || '{}') as { endReason?: string }
-  const reason = body.endReason === 'time_limit' || body.endReason === 'lost_connection' ? body.endReason : 'last_topic'
+  const reason =
+    body.endReason === 'time_limit' || body.endReason === 'lost_connection' || body.endReason === 'silence'
+      ? body.endReason
+      : 'last_topic'
   const finished = await finishRoleplaySession(id, reason)
   if (!finished) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   return NextResponse.json({ ok: true })

@@ -5,6 +5,7 @@ import { parseScenario, type RoleplayLanguage, type RoleplayMode } from './scena
 import { judgeTurns, type LearnerCoaching } from './judge/score'
 import type { JudgeTurn } from './judge/evidence'
 import {
+  closeRoleplayRoom,
   createLearnerToken,
   createRoleplayRoom,
   dispatchRoleplayAgent,
@@ -191,10 +192,12 @@ export async function finishRoleplaySession(sessionId: string, endReason: string
   })
   if (!session) return null
   if (session.status === 'judged' || session.status === 'judging' || session.status === 'finished') {
+    await closeRoleplayRoom(session.roomName).catch(() => undefined)
     return { ok: true, duplicate: true }
   }
 
   await stopRoleplayRecording(session.recordingEgressId).catch(() => undefined)
+  await closeRoleplayRoom(session.roomName).catch(() => undefined)
   const answered = session.turns.some((turn) => turn.speaker === 'learner' && turn.topicId)
   const interrupted = endReason === 'lost_connection'
   await prisma.roleplaySession.updateMany({

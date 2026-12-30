@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Room, RoomEvent, Track } from 'livekit-client'
 import { Debrief, LiveRoom, SettleIn, type DebriefAnswer, type Language, type RoomState, type SettleInCopy } from './RoleplayClient'
+import { sessionPastLimit, silenceAction, silencePrompt } from '@/lib/roleplay/round'
 
 type SessionView = {
   id: string
@@ -61,6 +62,9 @@ export function RoleplayLearnerSession({
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const pendingAudio = useRef<Track | null>(null)
   const characterArrived = useRef(false)
+  const lastSpeechAt = useRef(Date.now())
+  const silencePromptedAt = useRef<number | null>(null)
+  const roundStartedAt = useRef<number | null>(null)
   const character = view?.characterRole?.includes('officer') || view?.characterRole?.includes('oficial') ? 'Officer' : 'Caller'
 
   const attachCharacterAudio = useCallback((track: Track) => {
@@ -87,11 +91,61 @@ export function RoleplayLearnerSession({
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not open this round'))
   }, [apiBase, debriefPath, router, sessionId])
 
+  const endRound = useCallback(
+    async (reason: 'time_limit' | 'silence' | 'lost_connection') => {
+      const room = roomRef.current
+      roomRef.current = null
+      if (room) await room.disconnect()
+      await fetch(`${apiBase}/sessions/${sessionId}/end`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      }).catch(() => undefined)
+      setState('ended')
+    },
+    [apiBase, sessionId]
+  )
+
+  useEffect(() => {
+    return () => {
+      const room = roomRef.current
+      roomRef.current = null
+      if (room) void room.disconnect()
+      if (roundStartedAt.current) {
+        void fetch(`${apiBase}/sessions/${sessionId}/end`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: 'lost_connection' }),
+          keepalive: true,
+        })
+      }
+    }
+  }, [apiBase, sessionId])
+
   useEffect(() => {
     if (phase !== 'room' || state === 'paused' || state === 'ended') return
-    const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000)
+    const timer = window.setInterval(() => {
+      setElapsed((value) => value + 1)
+      const started = roundStartedAt.current
+      if (started && view && sessionPastLimit(started, view.minutes, Date.now())) {
+        void endRound('time_limit')
+        return
+      }
+      const silence = silenceAction({
+        lastSpeechAtMs: lastSpeechAt.current,
+        nowMs: Date.now(),
+        promptedAtMs: silencePromptedAt.current,
+      })
+      if (silence === 'prompt') {
+        silencePromptedAt.current = Date.now()
+        setQuestion(silencePrompt(language))
+        setState('listening')
+      } else if (silence === 'end') {
+        void endRound('silence')
+      }
+    }, 1000)
     return () => window.clearInterval(timer)
-  }, [phase, state])
+  }, [endRound, language, phase, state, view])
 
   const sendControl = useCallback((type: string, text?: string) => {
     const room = roomRef.current
@@ -126,6 +180,8 @@ export function RoleplayLearnerSession({
         room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
           for (const segment of segments) {
             if (!segment.text.trim()) continue
+            lastSpeechAt.current = Date.now()
+            silencePromptedAt.current = null
             if (participant?.isLocal) setCaption(segment.text)
             else {
               setQuestion(segment.text)
@@ -157,12 +213,14 @@ export function RoleplayLearnerSession({
           }
         }
         setTypedMode(typedAnswers)
+        roundStartedAt.current = Date.now()
+        lastSpeechAt.current = Date.now()
+        silencePromptedAt.current = null
         setPhase('room')
         if (!characterArrived.current) setState('connecting')
         window.setTimeout(() => {
           if (roomRef.current !== room || characterArrived.current) return
-          void room.disconnect()
-          roomRef.current = null
+          void endRound('lost_connection')
           setPhase('settle')
           setError('The other person did not join the room. Try again in a moment.')
         }, 20000)
@@ -232,6 +290,10 @@ export function RoleplayLearnerSession({
         onRepeat={() => sendControl('repeat')}
         onPauseToggle={() => {
           const paused = state !== 'paused'
+          if (!paused) {
+            lastSpeechAt.current = Date.now()
+            silencePromptedAt.current = null
+          }
           setState(paused ? 'paused' : 'listening')
           sendControl(paused ? 'pause' : 'resume')
           void fetch(`${apiBase}/sessions/${sessionId}/pause`, {
@@ -249,6 +311,8 @@ export function RoleplayLearnerSession({
             event.preventDefault()
             if (!typed.trim()) return
             setCaption(typed.trim())
+            lastSpeechAt.current = Date.now()
+            silencePromptedAt.current = null
             sendControl('typed', typed.trim())
             setTyped('')
           }}

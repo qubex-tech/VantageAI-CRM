@@ -18,6 +18,9 @@ import {
   applyLearnerTurn,
   learnerAskedForAdvice,
   roundShouldEnd,
+  sessionPastLimit,
+  silenceAction,
+  silencePrompt,
   type RoundState,
 } from '../../src/lib/roleplay/round'
 import {
@@ -209,13 +212,45 @@ async function runSessionRound(ctx: JobContext, sessionId: string) {
     instructions: `Say exactly: ${brief.openingLine} Then ask: ${first?.prompt ?? brief.openingLine}`,
   })
 
+  let lastSpeechAt = Date.now()
+  let silencePromptedAt: number | null = null
+  const noteSpeech = () => {
+    lastSpeechAt = Date.now()
+    silencePromptedAt = null
+  }
+  session.on(voice.AgentSessionEventTypes.UserStateChanged, (event) => {
+    if (event.newState === 'speaking') noteSpeech()
+  })
+  session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
+    if (event.newState === 'speaking') noteSpeech()
+  })
+
   const timer = setInterval(() => {
-    const ending = roundShouldEnd({ state: round, nowMs: Date.now() })
-    if (!ending.end) return
-    clearInterval(timer)
-    session.generateReply({ instructions: `Say exactly: ${brief.closingLine}` })
-    void finish(ending.reason || 'time_limit')
-  }, 5000)
+    const now = Date.now()
+    if (sessionPastLimit(startedAt, brief.minutes, now)) {
+      clearInterval(timer)
+      void finish('time_limit')
+      return
+    }
+    const ending = roundShouldEnd({ state: round, nowMs: now })
+    if (ending.end) {
+      clearInterval(timer)
+      void finish(ending.reason || 'time_limit')
+      return
+    }
+    const silence = silenceAction({ lastSpeechAtMs: lastSpeechAt, nowMs: now, promptedAtMs: silencePromptedAt })
+    if (silence === 'prompt') {
+      silencePromptedAt = now
+      const prompt = silencePrompt(brief.language)
+      publishState(ctx, 'listening', prompt)
+      session.generateReply({ instructions: `Say exactly: ${prompt}` })
+      return
+    }
+    if (silence === 'end') {
+      clearInterval(timer)
+      void finish('silence')
+    }
+  }, 1000)
 }
 
 export default defineAgent({
